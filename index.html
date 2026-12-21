@@ -59,6 +59,12 @@
   #exitFishBtn { position:absolute; left:18px; bottom:calc(34px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
                  z-index:6; min-height:56px; padding:8px 18px; border-radius:18px; border:1px solid rgba(255,255,255,.35);
                  background:rgba(6,38,46,.72); color:#fff; font-size:15px; font-weight:800; cursor:pointer; }
+  #racaoBtn { position:absolute; left:18px; bottom:calc(104px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+                 z-index:6; min-height:56px; padding:8px 16px; border-radius:18px; border:1px solid rgba(255,211,77,.65);
+                 background:linear-gradient(180deg,rgba(146,96,32,.92),rgba(110,66,18,.92)); color:#fff; font-size:15px; font-weight:800; cursor:pointer;
+                 box-shadow:0 6px 18px rgba(0,0,0,.4); }
+  #racaoBtn:active { transform:scale(.96); }
+  #racaoBtn.active { background:linear-gradient(180deg,#37d67a,#159947); border-color:rgba(255,255,255,.7); }
   #baitChip { white-space:nowrap; position:absolute; left:50%; transform:translateX(-50%); top:calc(64px + env(safe-area-inset-top,0px)); z-index:6;
               background:rgba(6,38,46,.72); border:1px solid rgba(255,255,255,.3); border-radius:999px; padding:7px 14px;
               font-size:13px; font-weight:800; cursor:pointer; color:#fff; }
@@ -226,8 +232,9 @@
 
   <div id="joyBase" class="hidden"><div id="joyKnob"></div></div>
   <button id="exitFishBtn" class="hidden">🚶 Sair da pesca</button>
+  <button id="racaoBtn" class="hidden">🍚 Jogar ração</button>
   <button id="actionBtn" class="hidden">🎣 PESCAR</button>
-  <div id="version">Versão V3.beta</div>
+  <div id="version">Versão V4.beta</div>
 
   <!-- MENU -->
   <div class="screen hidden" id="menuScreen">
@@ -236,8 +243,9 @@
       <p class="tagline">Um campinho, um <b>lagão</b> no meio e duas lojinhas.<br>
       Anda até a beira da água, pesca em <b>primeira pessoa</b> só com a vara na tela,
       guarda ou vende os peixes e compra vara e isca melhores.<br>
-      Tem <b>29 bichos</b> pra pescar — até <b>tubarão</b>, <b>jacaré</b> e o
-      <b>Peixe Arco-Íris lendário</b>! 🌈 Dá pra jogar <b>com seu amigo</b>! 👥</p>
+      Tem <b>29 bichos</b> pra pescar — até <b>tubarão</b>, <b>jacaré verdinho</b> e o
+      <b>Peixe Arco-Íris lendário</b>! 🌈 Compra <b>ração</b> na loja e joga na água pra chamar
+      peixe <b>raro e lendário</b>! 🍚 Dá pra jogar <b>com seu amigo</b>! 👥</p>
       <button class="bigBtn" id="btnSolo">▶ JOGAR SOZINHO</button>
       <button class="bigBtn multi" id="btnMulti">👥 MULTIPLAYER (ATÉ 4)<small>mesmo sistema do A Invasão: código curtinho da sala</small></button>
       <p class="tagline" style="margin:14px 0 0;font-size:13px;opacity:.8">🕹️ Joystick pra andar • arrasta a tela pra girar a câmera<br>No PC: WASD + mouse • E pra interagir • Espaço pra pescar</p>
@@ -250,7 +258,7 @@
       <h2 class="panelT">👥 MULTIPLAYER</h2>
       <p class="tagline">Jogue com seu amigo, cada um no seu celular!<br>
       <b>Um cria a sala</b> e manda o código curtinho. <b>O amigo digita o código</b> e entra — o jogo começa sozinho! ▶<br>
-      Os dois na <b>V3</b>, no mesmo link!<br>
+      Os dois na <b>V4</b>, no mesmo link!<br>
       📱 <b>iPhone e Android juntos funciona!</b> Abre o link no <b>Safari</b> (iPhone) ou <b>Chrome</b> (Android), não dentro do WhatsApp.</p>
       <div id="multiChoice">
         <button class="bigBtn" id="btnHost">🏠 CRIAR SALA</button>
@@ -441,6 +449,9 @@ var BAITS=[
   {name:"Isca Viva",icon:"🦐",price:90, pack:10,desc:"10 unidades. Peixe grande adora!",          luck:1,  item:.02},
   {name:"Isca Brilhante",icon:"✨",price:180,pack:5,desc:"5 unidades. Chama peixe raro e tesouro!",luck:1.8,item:.05}
 ];
+/* ração: compra na loja, joga na água pescando e chama peixe raro/lendário */
+var RACAO={name:"Ração de Peixe",icon:"🍚",price:50,pack:5,
+  desc:"Joga na água enquanto pesca: por 1 minuto aumenta MUITO a chance de peixe raro, épico e lendário! Toca em 🍚 Jogar ração na hora da pesca."};
 var SHIRT_COLORS=[0x2e9e5b,0x2e7ab8,0xe08a2e,0xc23b6e,0x7a4fd0,0xd8d8d8];
 var PLAYER_NAMES=["Você","Amigo","Amigo 2","Amigo 3"];
 
@@ -449,6 +460,7 @@ var S={
   coins:0,xp:0,level:1,totalCaught:0,
   rod:0,ownedRods:[true,false,false,false,false],
   bait:0,baitCount:[0,0,0,0], /* minhoca infinita */
+  racao:0,         /* pacotes de racao guardados (unidades) */
   bag:[],          /* {name,weight,value,icon,rar,isItem} guardados */
   collection:{},   /* nome -> {count,biggest} */
   trophy:false,    /* selo+trofeu de Melhor Pescador (Peixe Arco-Iris) */
@@ -489,12 +501,13 @@ function loadGame(){
     if(!S.collection||typeof S.collection!=="object")S.collection={};
     S.myColor=Math.floor(num(S.myColor,0))%SHIRT_COLORS.length;
     S.trophy=!!S.trophy;
+    S.racao=Math.floor(num(S.racao,0));
   }catch(e){}
 }
 loadGame();
 
 /* jogo / mundo */
-var G={mode:"menu",role:"solo",myIndex:0,players:[],time:0};
+var G={mode:"menu",role:"solo",myIndex:0,players:[],time:0,racaoUntil:0,racaoWasActive:false,racaoShownSec:-1};
 var P={ /* jogador local */
   pos:null,yaw:Math.PI,walkPhase:0,moving:0,act:"idle", /* idle|fishing|waiting|bite|reeling */
   bob:null /* Vector3 da boia quando pescando */
@@ -567,7 +580,19 @@ function refreshHUD(){
   b.textContent=n;b.classList.toggle("hidden",n===0);
   var bait=BAITS[S.bait];
   $("trophyPill").classList.toggle("hidden",!S.trophy);
+  updateRacaoBtn();
   $("baitChip").textContent=bait.icon+" "+bait.name+(S.bait>0?" x"+S.baitCount[S.bait]:"")+" • "+RODS[S.rod].icon+" "+RODS[S.rod].name.replace("Varinha de ","").replace("Vara de ","").replace("Vara ","");
+}
+function racaoActive(){return G.time<G.racaoUntil;}
+function updateRacaoBtn(){
+  var b=$("racaoBtn");if(!b)return;
+  if(racaoActive()){
+    b.textContent="🍚 Ração na água! "+Math.ceil(G.racaoUntil-G.time)+"s ✨";
+    b.classList.add("active");
+  }else{
+    b.textContent="🍚 Jogar ração x"+S.racao;
+    b.classList.remove("active");
+  }
 }
 function fishArtSVG(f,size){
   var id="g"+Math.floor(Math.random()*1e9);
@@ -635,7 +660,7 @@ var LAKE={x:0,z:0,rx:18.5,rz:13.5}; /* V3: lagao bem maior */
 var WORLD_R=38;
 var SHOPS={
   sell:{x:-21,z:-18,name:"Peixaria do Zé",icon:"🐟",awning:["#2e9e5b","#ffffff"],sign:"🐟 PEIXARIA\nVENDE PEIXE"},
-  buy:{x:21,z:-18,name:"Loja de Pesca",icon:"🎣",awning:["#f07d12","#ffffff"],sign:"🎣 LOJA DE PESCA\nVARA • ISCA"}
+  buy:{x:21,z:-18,name:"Loja de Pesca",icon:"🎣",awning:["#f07d12","#ffffff"],sign:"🎣 LOJA DE PESCA\nVARA • ISCA • RAÇÃO"}
 };
 /* lugares de pesca ao redor do lagao: cada um tem sua fama */
 var SPOTS=[
@@ -663,7 +688,7 @@ function nearestSpot(x,z){
   return bd<5.2?best:null;
 }
 var renderer,scene,camera,sunLight;
-var waterMesh,waterTex,fishShadows=[],clouds=[],ripples=[],splashes=[];
+var waterMesh,waterTex,fishShadows=[],clouds=[],ripples=[],splashes=[],pellets=[];
 var playerMesh,rodView,rodViewTip,bobberMesh,lineMesh,catchFishMesh,shadowTarget=null;
 var remotePlayers={}; /* index -> {mesh,rod,bobber,line,target:{...},name} */
 var npcMeshes=[];
@@ -734,8 +759,9 @@ function initThree(){
   var bBot=new THREE.Mesh(new THREE.SphereGeometry(.14,14,10,0,Math.PI*2,Math.PI/2,Math.PI/2),mat(0xffffff));
   var bPin=cyl(.02,.02,.22,0x222222,0,.16,0,bobberMesh,6);
   bobberMesh.add(bTop);bobberMesh.add(bBot);bobberMesh.visible=false;scene.add(bobberMesh);
-  var lineGeo=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(),new THREE.Vector3()]);
-  lineMesh=new THREE.Line(lineGeo,new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.85}));
+  var linePts=[];for(var li=0;li<18;li++)linePts.push(new THREE.Vector3());
+  var lineGeo=new THREE.BufferGeometry().setFromPoints(linePts);
+  lineMesh=new THREE.Line(lineGeo,new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.95}));
   lineMesh.visible=false;lineMesh.frustumCulled=false;scene.add(lineMesh);
   catchFishMesh=buildFishMesh(0x8fae94,0x4d7263,1);
   catchFishMesh.visible=false;scene.add(catchFishMesh);
@@ -932,7 +958,7 @@ function buildMap(){
   var bodyS=new THREE.Mesh(new THREE.SphereGeometry(.8,14,10),mat(0x3d6b84));
   bodyS.scale.set(2.1,.4,.7);bodyS.position.y=-.22;ambientShark.add(bodyS);
   scene.add(ambientShark);
-  ambientGator=buildGatorMesh();ambientGator.scale.setScalar(.95);scene.add(ambientGator);
+  ambientGator=buildGatorMesh();ambientGator.scale.setScalar(1.08);scene.add(ambientGator);
 
   /* sombras de peixe nadando na lagoa */
   for(var fs=0;fs<11;fs++){
@@ -1089,14 +1115,20 @@ function buildShop(shop,accent){
 }
 
 function glowMat(c,glow){
-  return glow?mat(c,{emissive:c,emissiveIntensity:glow===2?.5:.3}):mat(c);
+  /* V4: emissive TEM que ser THREE.Color. Antes era numero cru (m.emissive=0x...)
+     e o shader lia .r/.g/.b de um numero = NaN = peixe PRETO sem cor!
+     Agora todo bicho tem um brilhinho da propria cor e nunca perde a cor. */
+  var m=new THREE.MeshLambertMaterial({color:c});
+  m.emissive=new THREE.Color(c);
+  m.emissiveIntensity=glow===2?.42:(glow?.3:.15);
+  return m;
 }
 function buildFishMesh(c,c2,scale,glow){
   var g=new THREE.Group();
   var body=new THREE.Mesh(new THREE.SphereGeometry(.5,14,10),glowMat(c,glow));
   body.scale.set(1.5,.62,.42);body.castShadow=true;g.add(body);
   var belly=new THREE.Mesh(new THREE.SphereGeometry(.46,14,10),glowMat(c2,glow));
-  belly.scale.set(1.4,.5,.4);belly.position.y=-.1;g.add(belly);
+  belly.scale.set(1.35,.46,.38);belly.position.y=-.14;g.add(belly);
   var tail=new THREE.Mesh(new THREE.ConeGeometry(.34,.6,4),glowMat(c2,glow));
   tail.rotation.z=Math.PI/2;tail.scale.z=.28;tail.position.x=-.92;g.add(tail);
   var fin=new THREE.Mesh(new THREE.ConeGeometry(.2,.42,4),glowMat(c2,glow));
@@ -1104,6 +1136,13 @@ function buildFishMesh(c,c2,scale,glow){
   [-1,1].forEach(function(s){
     var eye=new THREE.Mesh(new THREE.SphereGeometry(.07,8,8),mat(0x10222e));
     eye.position.set(.52,.1,.19*s);g.add(eye);
+    var shine=new THREE.Mesh(new THREE.SphereGeometry(.025,6,5),
+      new THREE.MeshBasicMaterial({color:0xffffff}));
+    shine.position.set(.56,.15,.24*s);g.add(shine);
+    /* nadadeira lateral batendo */
+    var pec=new THREE.Mesh(new THREE.ConeGeometry(.13,.34,4),glowMat(c2,glow));
+    pec.scale.z=.22;pec.position.set(.18,-.16,.24*s);
+    pec.rotation.x=s*1.9;pec.rotation.z=.6;g.add(pec);
   });
   g.scale.setScalar(scale||1);
   g.userData.tail=tail;
@@ -1112,18 +1151,18 @@ function buildFishMesh(c,c2,scale,glow){
 
 function buildSharkMesh(){
   var g=new THREE.Group();
-  var body=new THREE.Mesh(new THREE.SphereGeometry(.55,16,12),glowMat(0x7fa8bc,true));
+  var body=new THREE.Mesh(new THREE.SphereGeometry(.55,16,12),glowMat(0x8fb8cc,1));
   body.scale.set(2.3,.78,.68);body.castShadow=true;g.add(body);
   var belly=new THREE.Mesh(new THREE.SphereGeometry(.52,16,12),mat(0xffffff));
   belly.scale.set(2.15,.62,.6);belly.position.y=-.16;g.add(belly);
-  var snout=new THREE.Mesh(new THREE.ConeGeometry(.34,.7,12),glowMat(0x7fa8bc,true));
+  var snout=new THREE.Mesh(new THREE.ConeGeometry(.34,.7,12),glowMat(0x8fb8cc,1));
   snout.rotation.z=-Math.PI/2;snout.scale.z=.8;snout.position.x=1.35;g.add(snout);
-  var tail=new THREE.Mesh(new THREE.ConeGeometry(.55,.95,4),glowMat(0x5d7d90,true));
+  var tail=new THREE.Mesh(new THREE.ConeGeometry(.55,.95,4),glowMat(0x64889e,1));
   tail.rotation.z=Math.PI/2;tail.scale.z=.18;tail.position.x=-1.55;g.add(tail);
-  var dorsal=new THREE.Mesh(new THREE.ConeGeometry(.4,.95,4),glowMat(0x5d7d90,true));
+  var dorsal=new THREE.Mesh(new THREE.ConeGeometry(.4,.95,4),glowMat(0x64889e,1));
   dorsal.scale.z=.18;dorsal.position.set(-.1,.72,0);dorsal.rotation.x=0;g.add(dorsal);
   [-1,1].forEach(function(sd){
-    var pec=new THREE.Mesh(new THREE.ConeGeometry(.26,.85,4),glowMat(0x5d7d90,true));
+    var pec=new THREE.Mesh(new THREE.ConeGeometry(.26,.85,4),glowMat(0x64889e,1));
     pec.scale.z=.16;pec.position.set(.45,-.3,.5*sd);pec.rotation.x=sd*1.15;pec.rotation.z=.5;g.add(pec);
     var eye=new THREE.Mesh(new THREE.SphereGeometry(.07,8,8),mat(0x10222e));
     eye.position.set(.95,.14,.3*sd);g.add(eye);
@@ -1137,31 +1176,31 @@ function buildSharkMesh(){
 }
 function buildGatorMesh(){
   var g=new THREE.Group();
-  var body=new THREE.Mesh(new THREE.CapsuleGeometry(.42,1.25,6,12),glowMat(0x3e9c4a,true));
+  var body=new THREE.Mesh(new THREE.CapsuleGeometry(.42,1.25,6,12),glowMat(0x46b356,2));
   body.rotation.z=Math.PI/2;body.scale.set(1,.72,1.05);body.castShadow=true;g.add(body);
-  var belly=new THREE.Mesh(new THREE.CapsuleGeometry(.38,1.15,6,12),mat(0xcfe3a8));
+  var belly=new THREE.Mesh(new THREE.CapsuleGeometry(.38,1.15,6,12),glowMat(0xd8edae,1));
   belly.rotation.z=Math.PI/2;belly.scale.set(1,.6,.95);belly.position.y=-.16;g.add(belly);
-  var snout=box(.95,.26,.62,0x359146,1.28,-.02,0,g);
-  snout.material=glowMat(0x359146,true);
-  var jaw=box(.9,.13,.56,0xcfe3a8,1.26,-.22,0,g);
+  var snout=box(.95,.26,.62,0x3da34e,1.28,-.02,0,g);
+  snout.material=glowMat(0x3da34e,2);
+  var jaw=box(.9,.13,.56,0xd8edae,1.26,-.22,0,g);jaw.material=glowMat(0xd8edae,1);
   for(var ti=0;ti<7;ti++)[-1,1].forEach(function(sd){
     var tooth=new THREE.Mesh(new THREE.ConeGeometry(.04,.15,5),mat(0xffffff));
     tooth.rotation.x=Math.PI;tooth.position.set(.92+ti*.13,-.17,.27*sd);g.add(tooth);
   });
   [-1,1].forEach(function(sd){
-    var bump=new THREE.Mesh(new THREE.SphereGeometry(.14,10,8),glowMat(0x2e7d3c,true));
+    var bump=new THREE.Mesh(new THREE.SphereGeometry(.14,10,8),glowMat(0x2f8c42,1));
     bump.position.set(.78,.3,.2*sd);g.add(bump);
     var eye=new THREE.Mesh(new THREE.SphereGeometry(.07,8,8),mat(0x10222e));
     eye.position.set(.82,.4,.2*sd);g.add(eye);
     [[.55,.48],[-.6,.48]].forEach(function(lp){
-      var leg=new THREE.Mesh(new THREE.CapsuleGeometry(.11,.34,4,8),glowMat(0x2e7d3c,true));
+      var leg=new THREE.Mesh(new THREE.CapsuleGeometry(.11,.34,4,8),glowMat(0x2f8c42,1));
       leg.position.set(lp[0],-.34,lp[1]*sd);leg.rotation.x=sd*.7;g.add(leg);
     });
   });
-  var tail=new THREE.Mesh(new THREE.ConeGeometry(.36,1.7,8),glowMat(0x359146,true));
+  var tail=new THREE.Mesh(new THREE.ConeGeometry(.36,1.7,8),glowMat(0x3da34e,2));
   tail.rotation.z=Math.PI/2;tail.scale.z=.55;tail.scale.y=1;tail.position.x=-1.65;g.add(tail);
   for(var ri=0;ri<6;ri++){
-    var ridge=new THREE.Mesh(new THREE.ConeGeometry(.11,.26,4),glowMat(0x1e5c2e,true));
+    var ridge=new THREE.Mesh(new THREE.ConeGeometry(.11,.26,4),glowMat(0x1e6b34,1));
     ridge.position.set(.55-ri*.34,.36,0);g.add(ridge);
   }
   g.userData.tail=tail;
@@ -1205,58 +1244,129 @@ function setCatchMesh(f){
   scene.add(catchFishMesh);
 }
 
-/* personagem em terceira pessoa (você e os amigos) */
+/* personagem em terceira pessoa (você e os amigos)
+   V4: pescador de verdade — chapéuzinho de palha, rosto humano (olhos com
+   brilho, nariz, sorriso, orelhas), colete de pescador com bolsos, calça,
+   galocha e a vara na mão. */
 function buildCharacter(shirtColor,label){
   var g=new THREE.Group();
-  var skin=0xc98a5e;
+  var skin=0xd69a6b,skinDark=0xb87c50;
+  var straw=0xeccd7e,strawDark=0xd9b45e;
   var hips=new THREE.Group();hips.position.y=.92;g.add(hips);
-  var torso=new THREE.Mesh(new THREE.CapsuleGeometry(.34,.5,6,12),mat(shirtColor));
-  torso.position.y=.42;torso.castShadow=true;hips.add(torso);
-  var head=new THREE.Mesh(new THREE.SphereGeometry(.31,18,14),mat(skin));
-  head.position.y=1.18;head.castShadow=true;hips.add(head);
-  /* boné */
-  var cap=new THREE.Mesh(new THREE.SphereGeometry(.335,18,10,0,Math.PI*2,0,Math.PI*.52),mat(0x24476e));
-  cap.position.y=1.24;hips.add(cap);
-  var brim=new THREE.Mesh(new THREE.CircleGeometry(.3,14),mat(0x24476e));
-  brim.rotation.x=-Math.PI/2+.25;brim.position.set(0,1.32,.38);brim.scale.set(1,.75,1);hips.add(brim);
-  /* olhos */
-  [-1,1].forEach(function(s){
-    var eye=new THREE.Mesh(new THREE.SphereGeometry(.04,8,8),mat(0x18222a));
-    eye.position.set(.11*s,1.2,.285);hips.add(eye);
+
+  /* tronco: camisa + colete de pescador */
+  var torso=new THREE.Mesh(new THREE.CapsuleGeometry(.33,.48,6,14),mat(shirtColor));
+  torso.position.y=.42;torso.scale.z=.86;torso.castShadow=true;hips.add(torso);
+  var vest=0x8a7a4a;
+  [-1,1].forEach(function(sd){
+    var panel=box(.27,.66,.09,vest,.165*sd,.4,.245,hips);
+    panel.rotation.y=-sd*.22;
+    var pocket=box(.19,.17,.05,0x77663c,.165*sd,.22,.3,hips);
+    pocket.rotation.y=-sd*.22;
+    var flap=box(.19,.06,.055,0x66552f,.165*sd,.33,.305,hips);
+    flap.rotation.y=-sd*.22;
+    var chest=box(.15,.13,.05,0x77663c,.165*sd,.58,.3,hips);
+    chest.rotation.y=-sd*.22;
   });
-  /* braços */
+  box(.52,.66,.08,vest,0,.4,-.26,hips);                 /* costas do colete */
+  box(.07,.6,.03,0x4a3f24,0,.4,.29,hips);               /* ziper */
+  /* cinto + fivela */
+  var belt=new THREE.Mesh(new THREE.CylinderGeometry(.345,.36,.13,16),mat(0x6b4a2a));
+  belt.position.y=.06;belt.scale.z=.86;hips.add(belt);
+  box(.14,.1,.04,0xf2c230,0,.06,.3,hips);
+
+  /* pescoco + cabeca humana */
+  cyl(.11,.13,.22,skinDark,0,.86,0,hips,10);
+  var head=new THREE.Mesh(new THREE.SphereGeometry(.29,20,16),mat(skin));
+  head.position.y=1.16;head.scale.y=1.1;head.castShadow=true;hips.add(head);
+  [-1,1].forEach(function(sd){
+    var ear=new THREE.Mesh(new THREE.SphereGeometry(.075,10,8),mat(skin));
+    ear.position.set(.285*sd,1.15,0);ear.scale.set(.55,1,.8);hips.add(ear);
+    /* olho com brilho + sobrancelha */
+    var eye=new THREE.Mesh(new THREE.SphereGeometry(.042,10,8),mat(0x18222a));
+    eye.position.set(.105*sd,1.2,.265);hips.add(eye);
+    var shine=new THREE.Mesh(new THREE.SphereGeometry(.015,6,5),
+      new THREE.MeshBasicMaterial({color:0xffffff}));
+    shine.position.set(.12*sd,1.225,.3);hips.add(shine);
+    var brow=box(.11,.025,.03,0x4a3421,.105*sd,1.3,.27,hips);
+    brow.rotation.z=-sd*.12;
+    /* bochecha rosada */
+    var cheek=new THREE.Mesh(new THREE.SphereGeometry(.06,10,8),mat(0xe89a7a));
+    cheek.position.set(.17*sd,1.08,.22);cheek.scale.set(1,.7,.45);hips.add(cheek);
+    /* tufo de cabelo do lado, embaixo do chapeu */
+    var tuft=new THREE.Mesh(new THREE.SphereGeometry(.1,10,8),mat(0x4a3421));
+    tuft.position.set(.25*sd,1.3,-.03);tuft.scale.set(.6,1.15,1);hips.add(tuft);
+  });
+  var nose=new THREE.Mesh(new THREE.SphereGeometry(.05,10,8),mat(skinDark));
+  nose.position.set(0,1.13,.29);nose.scale.set(.85,1.1,.8);hips.add(nose);
+  var smile=new THREE.Mesh(new THREE.TorusGeometry(.085,.017,6,14,Math.PI),mat(0x8a4a3a));
+  smile.position.set(0,1.06,.27);smile.rotation.z=Math.PI;smile.rotation.x=-.15;hips.add(smile);
+  /* cabelo atras */
+  var hairBack=new THREE.Mesh(new THREE.SphereGeometry(.3,16,12,0,Math.PI*2,0,Math.PI*.62),mat(0x4a3421));
+  hairBack.position.set(0,1.19,-.035);hairBack.scale.y=1.08;hairBack.rotation.x=-.5;hips.add(hairBack);
+
+  /* CHAPEUZINHO DE PALHA de pescador */
+  var hat=new THREE.Group();hat.position.y=1.42;hat.rotation.x=.07;hips.add(hat);
+  var brim=new THREE.Mesh(new THREE.CylinderGeometry(.5,.57,.045,26),mat(straw));
+  brim.castShadow=true;hat.add(brim);
+  [.34,.44,.53].forEach(function(r){
+    var ring=new THREE.Mesh(new THREE.TorusGeometry(r,.012,6,32),mat(strawDark));
+    ring.rotation.x=Math.PI/2;ring.position.y=.024;hat.add(ring);
+  });
+  var crown=new THREE.Mesh(new THREE.CylinderGeometry(.27,.325,.27,20),mat(straw));
+  crown.position.y=.15;crown.castShadow=true;hat.add(crown);
+  var crownTop=new THREE.Mesh(new THREE.SphereGeometry(.27,18,10),mat(straw));
+  crownTop.position.y=.28;crownTop.scale.y=.42;hat.add(crownTop);
+  var band=new THREE.Mesh(new THREE.CylinderGeometry(.332,.34,.1,20),mat(shirtColor));
+  band.position.y=.055;hat.add(band);
+
+  /* bracos: manga da camisa + antebraco + mao */
   function arm(side){
-    var sh=new THREE.Group();sh.position.set(.42*side,.72,0);hips.add(sh);
-    var a=new THREE.Mesh(new THREE.CapsuleGeometry(.13,.42,5,10),mat(shirtColor));
-    a.position.y=-.3;a.castShadow=true;sh.add(a);
-    var handM=new THREE.Mesh(new THREE.SphereGeometry(.13,10,8),mat(skin));
-    handM.position.y=-.62;sh.add(handM);
-    sh.rotation.z=side*.14;
+    var sh=new THREE.Group();sh.position.set(.41*side,.7,0);hips.add(sh);
+    var sleeve=new THREE.Mesh(new THREE.CapsuleGeometry(.14,.2,5,10),mat(shirtColor));
+    sleeve.position.y=-.16;sleeve.castShadow=true;sh.add(sleeve);
+    var fore=new THREE.Mesh(new THREE.CapsuleGeometry(.105,.3,5,10),mat(skin));
+    fore.position.y=-.47;fore.castShadow=true;sh.add(fore);
+    var handM=new THREE.Mesh(new THREE.SphereGeometry(.115,12,10),mat(skin));
+    handM.position.y=-.72;handM.scale.y=1.15;sh.add(handM);
+    var thumb=new THREE.Mesh(new THREE.SphereGeometry(.045,8,6),mat(skin));
+    thumb.position.set(-.07*side,-.7,.07);sh.add(thumb);
+    sh.rotation.z=side*.13;
+    sh.userData.sleeve=sleeve;
     return sh;
   }
   var armL=arm(-1),armR=arm(1);
-  /* pernas */
+
+  /* pernas: calca + galocha de pescador */
   function leg(side){
-    var hip=new THREE.Group();hip.position.set(.17*side,0,0);hips.add(hip);
-    var l=new THREE.Mesh(new THREE.CapsuleGeometry(.15,.5,5,10),mat(0x33506e));
-    l.position.y=-.42;l.castShadow=true;hip.add(l);
-    var shoe=box(.24,.13,.4,0xeeeeee,0,-.86,.07,hip);
+    var hip=new THREE.Group();hip.position.set(.16*side,0,0);hips.add(hip);
+    var pants=new THREE.Mesh(new THREE.CapsuleGeometry(.155,.42,5,10),mat(0x3a5a7a));
+    pants.position.y=-.36;pants.castShadow=true;hip.add(pants);
+    var boot=new THREE.Mesh(new THREE.CylinderGeometry(.165,.18,.36,12),mat(0x2e4a34));
+    boot.position.y=-.72;boot.castShadow=true;hip.add(boot);
+    var foot=box(.23,.12,.42,0x243d2a,0,-.88,.08,hip);
+    foot.castShadow=true;
     return hip;
   }
   var legL=leg(-1),legR=leg(1);
-  /* vara na mão direita */
+
+  /* vara na mao direita, com cabo de cortica e molinete */
   var rodG=new THREE.Group();
-  var rodMesh=cyl(.016,.035,2.7,0x9a7b4f,0,1.15,0,rodG,7);
-  var reel=cyl(.11,.11,.09,0x39434c,.1,.12,0,rodG,12);
+  var rodMesh=cyl(.015,.034,2.7,0x9a7b4f,0,1.18,0,rodG,7);
+  cyl(.045,.05,.42,0xc9a86a,0,-.02,0,rodG,8);          /* cabo */
+  var reel=cyl(.105,.105,.085,0x39434c,.1,.16,0,rodG,12);
   reel.rotation.z=Math.PI/2;
-  rodG.position.set(0,-.62,.05);
+  var spool=cyl(.07,.07,.1,0xc8d4dc,.1,.16,0,rodG,12);
+  spool.rotation.z=Math.PI/2;
+  rodG.position.set(0,-.72,.06);
   rodG.rotation.x=-.45;
   armR.add(rodG);
+
   g.userData={hips:hips,armL:armL,armR:armR,legL:legL,legR:legR,rod:rodG,rodMesh:rodMesh,head:head,
-    shirtMats:[torso,armL.children[0],armR.children[0]]};
+    shirtMats:[torso,armL.userData.sleeve,armR.userData.sleeve,band]};
   if(label){
     var sp=makeLabel(label);
-    sp.position.y=2.75;g.add(sp);g.userData.label=sp;
+    sp.position.y=2.95;g.add(sp);g.userData.label=sp;
   }
   return g;
 }
@@ -1399,6 +1509,7 @@ function setupInput(){
       if(modalOpen())closeAllModals();
       else if(cam.mode==="first")exitFishing();
     }
+    if(e.code==="KeyR"&&cam.mode==="first"&&!e.repeat)throwRacao();
     if(e.code==="Space"&&!e.repeat){
       e.preventDefault();
       if(cam.mode==="first")fishPressDown();
@@ -1433,6 +1544,46 @@ function setupInput(){
   });
   $("exitFishBtn").addEventListener("click",function(){audio();exitFishing();});
   $("baitChip").addEventListener("click",function(){audio();cycleBait();});
+  $("racaoBtn").addEventListener("click",function(){throwRacao();});
+}
+function throwRacao(){
+  audio();
+  if(cam.mode!=="first")return;
+  if(FISHING.state==="reeling"||FISHING.state==="bite"||FISHING.state==="jump"||FISHING.state==="caught"){
+    toast("Puxa esse peixe primeiro! 🎣 Depois joga a ração.",2000);return;
+  }
+  if(FISHING.state!=="idle"&&FISHING.state!=="waiting"){
+    toast("Espera lançar a linha pra jogar a ração! 🍚",1800);return;
+  }
+  if(S.racao<=0){
+    toast("Sem ração! 🍚 Compra na <b>Loja de Pesca</b>: pacote com "+RACAO.pack+" por só "+RACAO.price+" 🪙",3400);
+    sfx("click");return;
+  }
+  S.racao--;
+  G.racaoUntil=G.time+60;G.racaoWasActive=true;G.racaoShownSec=-1;
+  /* alvo: na boia (se ja lancou) ou na frente do pescador, dentro do lago */
+  var tx,tz;
+  if(FISHING.state==="waiting"&&P.bob){tx=P.bob.x;tz=P.bob.z;}
+  else{
+    tx=P.pos.x+Math.sin(FISHING.faceYaw)*6.5;
+    tz=P.pos.z+Math.cos(FISHING.faceYaw)*6.5;
+    var d=lakeDist(tx,tz);
+    if(d>.9){tx=LAKE.x+(tx-LAKE.x)*(.9/d);tz=LAKE.z+(tz-LAKE.z)*(.9/d);}
+  }
+  var from=new THREE.Vector3(P.pos.x,1.55+P.pos.y,P.pos.z);
+  for(var i=0;i<26;i++){
+    var m=new THREE.Mesh(new THREE.SphereGeometry(.04+Math.random()*.03,6,5),mat(0x8a5a2a));
+    m.position.copy(from);scene.add(m);
+    pellets.push({mesh:m,t:-Math.random()*.2,dur:.7+Math.random()*.3,
+      from:from.clone(),
+      to:new THREE.Vector3(tx+(Math.random()-.5)*1.9,.1,tz+(Math.random()-.5)*1.9)});
+  }
+  noiseSfx(.3,.1,1400);
+  setTimeout(function(){sfx("splash");},650);
+  if(FISHING.state==="waiting") /* peixe vem mais rapido com racao na agua */
+    FISHING.biteAt=Math.min(FISHING.biteAt,FISHING.waitT+1.1+Math.random()*1.6);
+  toast("🍚 Ração na água! Por <b>1 minuto</b>: muito mais chance de peixe <b>RARO</b>, <b>ÉPICO</b> e <b>LENDÁRIO</b>! ✨",3600);
+  refreshHUD();saveGame();
 }
 function cycleBait(){
   if(FISHING.state!=="idle"&&FISHING.state!=="off"){toast("Troca a isca antes de lançar! 🪱",1600);return;}
@@ -1544,7 +1695,7 @@ function updateInteract(){
   if(dSell<3.2){target="sell";label="🐟 VENDER PEIXES";cls="shop";
     hintTxt="Peixaria do Zé: vende os peixes da mochila com +10% de bônus!";}
   else if(dBuy<3.2){target="buy";label="🎣 LOJA DE PESCA";cls="shop";
-    hintTxt="Loja de Pesca: varas e iscas melhores aqui!";}
+    hintTxt="Loja de Pesca: varas, iscas e ração pra chamar peixe raro! 🍚";}
   else if(nearWater){target="fish";label="🎣 PESCAR";cls="";
     hintTxt=spot?(spot.icon+" "+spot.name+" — "+spot.tip)
                 :"Beira do lagão! Toca em PESCAR pra mirar na vara 🎣";}
@@ -1628,7 +1779,9 @@ function enterFishing(){
   $("joyBase").classList.add("hidden");
   $("menuBtns").classList.add("hidden");
   $("exitFishBtn").classList.remove("hidden");
+  $("racaoBtn").classList.remove("hidden");
   $("baitChip").classList.remove("hidden");
+  updateRacaoBtn();
   setFishAction("🎣 LANÇAR","");
   hint((FISHING.spot?FISHING.spot.icon+" "+FISHING.spot.name+"! ":"")+
        "Segure o botão pra mirar a força e solte pra lançar! Arrasta a tela pra mirar pro lado.");
@@ -1647,6 +1800,7 @@ function exitFishing(){
   $("biteMark").style.display="none";
   showMeters(false,false);
   $("exitFishBtn").classList.add("hidden");
+  $("racaoBtn").classList.add("hidden");
   $("baitChip").classList.add("hidden");
   $("joyBase").classList.remove("hidden");
   $("menuBtns").classList.remove("hidden");
@@ -1679,9 +1833,11 @@ function pickCatch(){
     return{item:ITEMS[0]};
   }
   var luck=FISHING.dist*1.15+rod.luck+bait.luck+(spot?spot.luck:0);
+  var racao=racaoActive(); /* racao na agua chama os grandes! */
   var weights=FISH.map(function(f){
     var base=[100,40,12,2.7][f.rar];
     var w=base*f.wgt*Math.pow(1+luck,f.rar*.85);
+    if(racao)w*=[.5,2.6,4,5.5][f.rar]; /* raro/epico/lendario muito mais chance */
     if(spot&&spot.fav&&f.type===spot.fav)w*=7;          /* fama do lugar */
     if(spot&&spot.favRar!==undefined&&f.rar>=spot.favRar)w*=1.9;
     return w;
@@ -1741,6 +1897,7 @@ function releaseCast(){
 function landBobber(){
   FISHING.state="waiting";FISHING.waitT=0;
   FISHING.biteAt=1.7+Math.random()*3.4-BAITS[FISHING.baitUsed||0].luck*.35;
+  if(racaoActive())FISHING.biteAt*=.7; /* com racao, belisca mais rapido */
   if(FISHING.biteAt<1.2)FISHING.biteAt=1.2;
   FISHING.nibbleAt=FISHING.biteAt*.45;
   P.bob=FISHING.to.clone();P.act="waiting";
@@ -1765,6 +1922,7 @@ function hookFish(){
   FISHING.fish=c.item||c.fish;
   FISHING.state="reeling";FISHING.tension=32;FISHING.progress=6;
   FISHING.dangerT=0;FISHING.pullT=1+Math.random();FISHING.pulling=false;
+  FISHING.reelJumpT=.9+Math.random()*1.1;FISHING.reelJumpK=-1;FISHING.pullOffset=0; /* pulinhos + puxao na briga */
   FISHING.holding=false;P.act="reeling";
   $("biteMark").style.display="none";
   showMeters(false,true);
@@ -1985,18 +2143,32 @@ function updateFishing(dt){
     FISHING.pullT-=dt;
     if(FISHING.pullT<=0){
       FISHING.pulling=!FISHING.pulling;
-      FISHING.pullT=FISHING.pulling?.7+Math.random()*.9:.9+Math.random()*1.3;
-      if(FISHING.pulling)sfx("click");
+      /* peixe forte puxa por mais tempo e descansa menos */
+      FISHING.pullT=FISHING.pulling?.7+Math.random()*.9+str*.06
+                                   :Math.max(.55,.95+Math.random()*1.3-str*.05);
+      if(FISHING.pulling){
+        sfx("click");
+        if(str>=3.5)hint("💪 Ele ganhou força e tá PUXANDO a linha de volta! Solta um pouco pra não arrebentar!");
+      }else if(str>=3.5){
+        hint("Ele cansou! 🎣 SEGURA pra recolher agora!");
+      }
     }
     if(FISHING.holding){
-      FISHING.tension+=(8+str*2+(FISHING.pulling?str*3.6:0))*rod.tension*dt;
-      FISHING.progress+=(15*rod.reel)*(FISHING.pulling?.42:1)*dt*(17.5/(11+str));
+      FISHING.tension+=(8+str*2+(FISHING.pulling?str*4.4:0))*rod.tension*dt;
+      /* puxando de volta, ele quase nao vem — peixe forte ate ganha linha */
+      var gain=FISHING.pulling?Math.max(-.3,.45-str*.055):1;
+      FISHING.progress+=(15*rod.reel)*gain*dt*(17.5/(11+str));
       if(Math.random()<dt*14)sfx("click");
     }else{
       FISHING.tension-=30*dt;
-      FISHING.progress-=(FISHING.pulling?2.6:.7)*dt;
+      /* solto enquanto ele puxa = ele leva a linha embora */
+      FISHING.progress-=(FISHING.pulling?2.2+str*.6:.7)*dt;
     }
-    if(FISHING.pulling&&!FISHING.holding)FISHING.tension+=str*1.1*dt;
+    if(FISHING.pulling&&!FISHING.holding)FISHING.tension+=str*1.6*dt;
+    /* o bicho nada pra longe quando puxa (da pra VER a linha esticar) */
+    var pullTarget=FISHING.pulling?.5+str*.14:0;
+    FISHING.pullOffset=((FISHING.pullOffset||0)+
+      (pullTarget-(FISHING.pullOffset||0))*Math.min(1,dt*3.2));
     FISHING.tension=Math.max(0,Math.min(100,FISHING.tension));
     FISHING.progress=Math.max(0,Math.min(100,FISHING.progress));
     if(FISHING.tension>=99){
@@ -2012,30 +2184,73 @@ function updateFishing(dt){
     var fp=new THREE.Vector3().lerpVectors(start,end,FISHING.progress/100);
     fp.x+=Math.sin(G.time*5.2)*.55*(1-FISHING.progress/130);
     fp.z+=Math.cos(G.time*4.3)*.4*(1-FISHING.progress/130);
+    /* puxao: afasta do pescador, na direcao contraria da linha */
+    var awayX=fp.x-P.pos.x,awayZ=fp.z-P.pos.z,awayL=Math.hypot(awayX,awayZ)||1;
+    fp.x+=awayX/awayL*(FISHING.pullOffset||0);
+    fp.z+=awayZ/awayL*(FISHING.pullOffset||0);
+    if(FISHING.pulling&&Math.random()<dt*22)spawnSplash(fp,3);
     P.bob=fp.clone();
     bobberMesh.position.copy(fp);
+    bobberMesh.position.y=.1+Math.sin(G.time*9)*.05; /* boia na superficie, marcando o peixe */
+    shadowTarget=fp.clone(); /* sombra do bicho nadando embaixo da linha */
     if(catchFishMesh.visible){
-      catchFishMesh.position.copy(fp);catchFishMesh.position.y=.02;
-      catchFishMesh.rotation.y=FISHING.faceYaw+Math.PI/2+Math.sin(G.time*7)*.55;
-      catchFishMesh.rotation.z=Math.sin(G.time*11)*.35;
-      catchFishMesh.scale.setScalar((.75+FISHING.fish.rar*.28+FISHING.progress/100*.35)*
+      /* o peixe fica DENTRO da agua brigando (so a barbatana/costas aparece)
+         e PULA pra fora de vez em quando, espirrando agua */
+      var jumpY=0,jumping=false;
+      if(FISHING.reelJumpK>=0){
+        FISHING.reelJumpK+=dt/.62;
+        if(FISHING.reelJumpK>=1){
+          FISHING.reelJumpK=-1;FISHING.reelJumpT=2.2+Math.random()*2.2;
+          spawnSplash(fp,16);addRipple(fp);sfx("splash");
+        }else{
+          jumping=true;
+          jumpY=Math.sin(FISHING.reelJumpK*Math.PI)*.9;
+          if(Math.random()<dt*26)spawnSplash(fp,2);
+        }
+      }else{
+        FISHING.reelJumpT-=dt;
+        if(FISHING.reelJumpT<=0&&FISHING.progress<90){
+          FISHING.reelJumpK=0;
+          spawnSplash(fp,18);addRipple(fp);sfx("splash");
+        }
+      }
+      catchFishMesh.position.set(fp.x,
+        -.24+Math.sin(G.time*3.4)*.055+jumpY,fp.z);
+      catchFishMesh.rotation.y=FISHING.faceYaw+Math.PI/2+Math.sin(G.time*7)*.5;
+      catchFishMesh.rotation.z=jumping
+        ?Math.sin(FISHING.reelJumpK*Math.PI*2)*.5
+        :Math.sin(G.time*6)*.13;
+      catchFishMesh.scale.setScalar((.72+FISHING.fish.rar*.26+FISHING.progress/100*.32)*
         (FISHING.fish.type==="shark"||FISHING.fish.type==="gator"?1.3:1));
       if(catchFishMesh.userData.tail)
         catchFishMesh.userData.tail.rotation.y=Math.sin(G.time*24)*.7;
     }
-    if(Math.random()<dt*16)spawnSplash(fp,2);
+    if(Math.random()<dt*18)spawnSplash(fp,2);
     if(FISHING.dangerT>.85)escapeFish("snap"); /* folga pra soltar a tempo */
     else if(FISHING.progress>=100)prepareCatch();
   }
   else if(st==="jump"){
     updateCatchJump(dt);
   }
-  /* linha da vara até a boia/peixe */
+  /* linha da vara ate a boia/peixe: curva visivel, esticada quando o peixe
+     ta fisgado — e ela que mostra que pegou um peixe! */
   if(lineMesh.visible&&P.bob){
     var tip=rodTipWorld();
+    var end=P.bob.clone();
+    if(st==="reeling"&&catchFishMesh.visible)end.y=catchFishMesh.position.y+.18;
+    var dist=tip.distanceTo(end);
+    var sag=Math.min(1.1,dist*.07);
+    if(st==="reeling")sag*=Math.max(.12,1-FISHING.tension/115); /* linha tensa na briga */
+    if(st==="bite")sag*=.3;
+    var mid=tip.clone().lerp(end,.5);mid.y-=sag;
     var pts=lineMesh.geometry.attributes.position;
-    pts.setXYZ(0,tip.x,tip.y,tip.z);
-    pts.setXYZ(1,P.bob.x,P.bob.y,P.bob.z);
+    for(var li2=0;li2<pts.count;li2++){
+      var lt=li2/(pts.count-1),ia=1-lt;
+      pts.setXYZ(li2,
+        ia*ia*tip.x+2*ia*lt*mid.x+lt*lt*end.x,
+        ia*ia*tip.y+2*ia*lt*mid.y+lt*lt*end.y,
+        ia*ia*tip.z+2*ia*lt*mid.z+lt*lt*end.z);
+    }
     pts.needsUpdate=true;
   }
 }
@@ -2079,11 +2294,27 @@ function updateWaterFx(dt){
   }
   if(ambientGator){
     var ga=-G.time*.07+2.2;
-    ambientGator.position.set(Math.cos(ga)*LAKE.rx*.82,.03,Math.sin(ga)*LAKE.rz*.82);
+    /* verdinho com as costas e a cabeca FORA da agua, da pra ver ele passeando */
+    ambientGator.position.set(Math.cos(ga)*LAKE.rx*.82,.14+Math.sin(G.time*1.6)*.03,Math.sin(ga)*LAKE.rz*.82);
     ambientGator.rotation.y=-ga+Math.PI/2;
+    if(Math.random()<dt*.8)addRipple(ambientGator.position);
     if(ambientGator.userData.tail)
       ambientGator.userData.tail.rotation.y=Math.sin(G.time*3.2)*.3;
   }
+  pellets=pellets.filter(function(pl){
+    pl.t+=dt;
+    if(pl.t<0)return true;
+    var k=Math.min(1,pl.t/pl.dur);
+    pl.mesh.position.lerpVectors(pl.from,pl.to,k);
+    pl.mesh.position.y+=Math.sin(k*Math.PI)*2.1;
+    if(k>=1){
+      if(Math.random()<.4)addRipple(pl.to);
+      if(Math.random()<.5)spawnSplash(pl.to,1);
+      scene.remove(pl.mesh);pl.mesh.geometry.dispose();pl.mesh.material.dispose();
+      return false;
+    }
+    return true;
+  });
   ripples=ripples.filter(function(r){
     r.t+=dt;
     var s=1+r.t*3.2;r.mesh.scale.set(s,s,s);
@@ -2102,7 +2333,7 @@ function updateWaterFx(dt){
   });
   /* sombras nadando (uma vem pra boia quando tá esperando) */
   fishShadows.forEach(function(sh,i){
-    if(shadowTarget&&i===0&&(FISHING.state==="waiting"||FISHING.state==="bite")){
+    if(shadowTarget&&i===0&&(FISHING.state==="waiting"||FISHING.state==="bite"||FISHING.state==="reeling")){
       var m=sh.mesh;
       m.position.x+=(shadowTarget.x-m.position.x)*Math.min(1,dt*1.4);
       m.position.z+=(shadowTarget.z-m.position.z)*Math.min(1,dt*1.4);
@@ -2195,7 +2426,7 @@ function openBuy(){
   renderBuy();openModal("buyModal");sfx("click");
 }
 function renderBuy(){
-  $("buySub").innerHTML="“Vara boa e isca boa = peixe grande!”<br>Você tem <b>"+S.coins+" 🪙</b> • Vara atual: <b>"+RODS[S.rod].name+"</b> • Isca: <b>"+BAITS[S.bait].name+"</b>"+(S.bait>0?" (x"+S.baitCount[S.bait]+")":"");
+  $("buySub").innerHTML="“Vara boa, isca boa e ração na água = peixe grande!”<br>Você tem <b>"+S.coins+" 🪙</b> • Vara atual: <b>"+RODS[S.rod].name+"</b> • Isca: <b>"+BAITS[S.bait].name+"</b>"+(S.bait>0?" (x"+S.baitCount[S.bait]+")":"")+" • Ração: <b>x"+S.racao+"</b>";
   var html='<div style="font-weight:900;margin:4px 0 8px">🎣 VARAS</div>';
   RODS.forEach(function(rod,i){
     var owned=S.ownedRods[i],equipped=S.rod===i;
@@ -2214,6 +2445,10 @@ function renderBuy(){
     html+='<div class="row'+(S.bait===i?" equipped":"")+'"><span class="ic">'+bait.icon+'</span><span class="info"><h3>'+bait.name+
       ' <span style="opacity:.65;font-size:12px">'+have+'</span></h3><p>'+bait.desc+'</p></span>'+btn+'</div>';
   });
+  html+='<div style="font-weight:900;margin:16px 0 8px">🍚 RAÇÃO <span style="opacity:.7;font-size:12px">(chama peixe raro e lendário!)</span></div>';
+  html+='<div class="row"><span class="ic">'+RACAO.icon+'</span><span class="info"><h3>'+RACAO.name+
+    ' <span style="opacity:.65;font-size:12px">você tem x'+S.racao+'</span></h3><p>'+RACAO.desc+'</p></span>'+
+    '<button class="buyBtn" data-buyracao="1" '+(S.coins<RACAO.price?"disabled":"")+'>Comprar x'+RACAO.pack+'<br>'+RACAO.price+' 🪙</button></div>';
   $("buyList").innerHTML=html;
   document.querySelectorAll("[data-buyrod]").forEach(function(el){
     el.addEventListener("click",function(){
@@ -2240,6 +2475,15 @@ function renderBuy(){
       S.coins-=bait.price;S.baitCount[i]+=bait.pack;S.bait=i;
       sfx("buy");
       toast(bait.icon+" Comprou <b>"+bait.name+" x"+bait.pack+"</b>! Já tá usando.",3000);
+      refreshHUD();saveGame();renderBuy();
+    });
+  });
+  document.querySelectorAll("[data-buyracao]").forEach(function(el){
+    el.addEventListener("click",function(){
+      if(S.coins<RACAO.price)return;
+      S.coins-=RACAO.price;S.racao+=RACAO.pack;
+      sfx("buy");
+      toast("🍚 Comprou <b>Ração de Peixe x"+RACAO.pack+"</b>! Na pesca, toca em <b>🍚 Jogar ração</b> pra chamar peixe raro e lendário! ✨",3800);
       refreshHUD();saveGame();renderBuy();
     });
   });
@@ -2322,6 +2566,7 @@ function backToMenu(){
   $("joyBase").classList.add("hidden");
   $("actionBtn").classList.add("hidden");
   $("exitFishBtn").classList.add("hidden");
+  $("racaoBtn").classList.add("hidden");
   $("baitChip").classList.add("hidden");
   $("multiScreen").classList.add("hidden");
   $("menuScreen").classList.remove("hidden");
@@ -3509,6 +3754,14 @@ function frame(now){
   requestAnimationFrame(frame);
   var dt=Math.min(.05,(now-lastT)/1000);lastT=now;
   G.time+=dt;
+  /* contagem da racao + aviso quando acaba o efeito */
+  if(racaoActive()){
+    var sec=Math.ceil(G.racaoUntil-G.time);
+    if(sec!==G.racaoShownSec){G.racaoShownSec=sec;updateRacaoBtn();}
+  }else if(G.racaoWasActive){
+    G.racaoWasActive=false;G.racaoShownSec=-1;updateRacaoBtn();
+    if(G.mode==="playing")toast("🍚 O efeito da ração acabou. Joga outra pra chamar os grandes! ✨",2600);
+  }
   if(G.mode==="playing"){
     updateMovement(dt);
     updateInteract();

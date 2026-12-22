@@ -81,7 +81,6 @@
                background:linear-gradient(180deg,#ffb03a,#f07d12); color:#fff; font-size:21px; font-weight:900; letter-spacing:.03em;
                box-shadow:0 8px 24px rgba(0,0,0,.45), inset 0 2px 0 rgba(255,255,255,.45); touch-action:none; padding:8px 16px; }
   #actionBtn:active,#actionBtn.held { transform:scale(.97); filter:brightness(1.08); }
-  #actionBtn.bite { background:linear-gradient(180deg,#ff5a3c,#d81f26); animation:pulse .32s infinite alternate; }
   /* MOLINETE: botao redondo de enrolar a linha (substitui o "segura pra puxar") */
   #actionBtn.reel { width:126px; height:126px; min-width:126px; min-height:126px; border-radius:50%;
                border:3px solid rgba(255,255,255,.8); padding:0 0 12px; font-size:11px; letter-spacing:.14em;
@@ -142,10 +141,6 @@
             background:rgba(0,0,0,.45); border:1px solid rgba(255,255,255,.35);
             border-radius:99px; overflow:hidden; }
   .durBar > span { display:block; height:100%; border-radius:99px; }
-  #biteMark { position:absolute; z-index:6; font-size:54px; font-weight:900; color:#ffd34d; pointer-events:none; display:none;
-              text-shadow:0 0 0 #b80f16, 3px 3px 0 #b80f16, -3px 3px 0 #b80f16, 3px -3px 0 #b80f16, -3px -3px 0 #b80f16;
-              transform:translate(-50%,-100%); animation:pulse .3s infinite alternate; }
-
   /* toast + banner */
   #toast { position:absolute; top:calc(140px + env(safe-area-inset-top,0px)); left:50%; transform:translate(-50%,-8px); z-index:30; max-width:min(440px,88vw); text-align:center;
            background:rgba(6,38,46,.88); border:1px solid rgba(255,211,77,.55); color:#fff; font-weight:700; font-size:13.5px;
@@ -244,6 +239,97 @@
                  -webkit-background-clip:text; background-clip:text; color:transparent !important; }
   #catchSell { background:linear-gradient(180deg,#ffb03a,#f07d12); }
   .catchBtns button:active { transform:scale(.97); }
+  .catchBtns button:disabled { filter:grayscale(.6); opacity:.65; }
+
+
+  /* ---------- AQUÁRIO (no lugar da mochila) ---------- */
+  #aquaScreen { position:absolute; inset:0; z-index:22; display:none; flex-direction:column;
+    background:linear-gradient(180deg,#123845,#081e28 70%,#05141c);
+    padding:calc(10px + env(safe-area-inset-top,0px)) 10px calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))); }
+  #aquaScreen.show { display:flex; }
+  #aquaTank { position:relative; flex:1; min-height:0; overflow:hidden; border-radius:24px;
+    border:6px solid rgba(190,240,255,.5);
+    background:linear-gradient(180deg,#7fd4f2 0%,#35a8dd 34%,#1779b8 68%,#0d5a94 100%);
+    box-shadow:inset 0 0 70px rgba(4,60,100,.55), inset 0 -30px 50px rgba(4,50,90,.45), 0 18px 50px rgba(0,0,0,.55); }
+  #aquaTank[data-tier="2"] { background:linear-gradient(180deg,#8fe0f7 0%,#3db3e6 34%,#1a86c4 68%,#0f639e 100%); }
+  #aquaTank[data-tier="3"] { background:linear-gradient(180deg,#a5ecff 0%,#45c2ee 32%,#1d92cf 66%,#116aa8 100%); }
+  #aquaTank[data-tier="4"] { border-color:rgba(255,211,77,.75);
+    background:linear-gradient(180deg,#b8f2ff 0%,#52cdf5 30%,#209bd8 64%,#1472b2 100%);
+    box-shadow:inset 0 0 80px rgba(4,70,110,.5), inset 0 -30px 50px rgba(4,50,90,.4), 0 0 34px rgba(255,200,60,.35), 0 18px 50px rgba(0,0,0,.55); }
+  /* tampa com luz do aquário */
+  #aquaHood { position:absolute; top:0; left:0; right:0; height:34px; z-index:8; pointer-events:none;
+    background:linear-gradient(180deg,#26343c,#141f26); border-bottom:3px solid rgba(255,255,255,.25); }
+  #aquaHood::after { content:""; position:absolute; left:12%; right:12%; top:24px; height:10px; border-radius:99px;
+    background:rgba(255,250,200,.95); box-shadow:0 6px 34px 12px rgba(255,246,180,.55); }
+  .aquaRays { position:absolute; inset:0; z-index:1; pointer-events:none; opacity:.5;
+    background:repeating-linear-gradient(102deg,transparent 0 70px,rgba(255,255,255,.13) 70px 104px,transparent 104px 180px); }
+  .aquaGlass { position:absolute; inset:0; z-index:7; pointer-events:none;
+    background:linear-gradient(115deg,rgba(255,255,255,.20) 0%,transparent 26%,transparent 72%,rgba(255,255,255,.10) 100%); }
+  #aquaSand { position:absolute; left:-4%; right:-4%; bottom:-26px; height:17%; z-index:2;
+    background:
+      radial-gradient(circle at 18% 30%,rgba(120,90,40,.35) 0 4px,transparent 5px),
+      radial-gradient(circle at 46% 55%,rgba(120,90,40,.3) 0 3px,transparent 4px),
+      radial-gradient(circle at 72% 26%,rgba(120,90,40,.35) 0 4px,transparent 5px),
+      radial-gradient(circle at 88% 60%,rgba(120,90,40,.3) 0 3px,transparent 4px),
+      linear-gradient(180deg,#f2ddae,#e0c184 55%,#c9a45e);
+    border-radius:50% 50% 0 0/38px 38px 0 0; box-shadow:inset 0 12px 18px rgba(255,255,255,.45); }
+  .aquaPlant { position:absolute; bottom:9%; z-index:3; width:10px; height:120px; transform-origin:50% 100%;
+    background:linear-gradient(180deg,#37d67a,#128a4a); border-radius:99px 99px 6px 6px;
+    animation:aquaSway 3.6s ease-in-out infinite alternate; }
+  .aquaPlant::before,.aquaPlant::after { content:""; position:absolute; bottom:0; width:8px; height:78%;
+    background:linear-gradient(180deg,#5ee89a,#159947); border-radius:99px; transform-origin:50% 100%; }
+  .aquaPlant::before { left:-13px; transform:rotate(-17deg); }
+  .aquaPlant::after { right:-13px; transform:rotate(17deg); height:64%; }
+  @keyframes aquaSway { from{transform:rotate(-3.5deg)} to{transform:rotate(3.5deg)} }
+  .aquaRock { position:absolute; bottom:8.5%; z-index:3; border-radius:46% 54% 40% 42%;
+    background:linear-gradient(180deg,#9db4bd,#5d767f); box-shadow:inset -8px -8px 14px rgba(0,0,0,.25); }
+  #aquaCastle { position:absolute; bottom:9%; right:7%; z-index:3; width:104px; opacity:.96;
+    filter:drop-shadow(0 6px 8px rgba(4,40,70,.4)); }
+  #aquaCoral { position:absolute; bottom:8.5%; left:16%; z-index:3; width:76px; display:none; }
+  #aquaTank[data-tier="3"] #aquaCoral,#aquaTank[data-tier="4"] #aquaCoral { display:block; }
+  .aquaBubble { position:absolute; bottom:12%; z-index:4; border-radius:50%; pointer-events:none;
+    border:1.5px solid rgba(255,255,255,.75); background:radial-gradient(circle at 32% 30%,rgba(255,255,255,.95),rgba(255,255,255,.08) 62%);
+    animation:aquaRise linear infinite; }
+  @keyframes aquaRise { from{transform:translateY(0);opacity:0} 12%{opacity:.9} to{transform:translateY(-62dvh);opacity:0} }
+  .aquaFish { position:absolute; left:0; top:0; z-index:5; cursor:pointer; will-change:transform; }
+  .aquaFish .aquaFlip { transition:transform .35s ease; }
+  .aquaFish svg { display:block; overflow:visible; }
+  .aquaTag { position:absolute; left:50%; top:100%; transform:translateX(-50%); white-space:nowrap;
+    font-size:10px; font-weight:900; color:#fff; background:rgba(6,38,46,.62); border:1px solid rgba(255,255,255,.35);
+    border-radius:99px; padding:1px 7px; text-shadow:0 1px 3px rgba(0,0,0,.7); pointer-events:none; }
+  .aquaDecorItem { position:absolute; bottom:10.5%; z-index:4; font-size:34px; transform:translateX(-50%);
+    filter:drop-shadow(0 5px 6px rgba(4,40,70,.45)); }
+  #aquaInfo { position:absolute; top:46px; left:12px; z-index:9; max-width:min(330px,72vw);
+    background:rgba(6,38,46,.72); border:1px solid rgba(255,255,255,.35); border-radius:18px;
+    padding:9px 13px; backdrop-filter:blur(4px); pointer-events:none; }
+  #aquaTitle { font-size:17px; font-weight:900; line-height:1.15; }
+  #aquaSub { font-size:12.5px; font-weight:700; opacity:.94; line-height:1.45; margin-top:2px; }
+  #aquaSub b { color:#ffd34d; }
+  #aquaExit { position:absolute; top:46px; right:12px; z-index:9; min-height:48px; padding:6px 16px;
+    border-radius:16px; border:1px solid rgba(255,255,255,.4); background:rgba(6,38,46,.78);
+    color:#fff; font-size:14px; font-weight:900; cursor:pointer; }
+  #aquaExit:active { transform:scale(.96); }
+  /* ração bem no meio, pra alimentar os peixes */
+  #aquaFeed { position:absolute; left:50%; bottom:19%; transform:translateX(-50%); z-index:9;
+    min-width:min(250px,72vw); min-height:62px; border:none; border-radius:22px; cursor:pointer;
+    background:linear-gradient(180deg,#ffb03a,#f07d12); color:#fff; font-size:20px; font-weight:900;
+    box-shadow:0 10px 26px rgba(0,0,0,.45), inset 0 2px 0 rgba(255,255,255,.45); padding:8px 18px; line-height:1.25; }
+  #aquaFeed small { display:block; font-size:12px; font-weight:800; opacity:.94; }
+  #aquaFeed:active { transform:translateX(-50%) scale(.96); }
+  #aquaFeed:disabled { filter:grayscale(.55); opacity:.75; }
+  #aquaEmpty { position:absolute; left:50%; top:42%; transform:translate(-50%,-50%); z-index:6; width:min(340px,86vw);
+    text-align:center; background:rgba(6,38,46,.66); border:1px solid rgba(255,255,255,.35);
+    border-radius:22px; padding:18px 16px; font-size:15px; font-weight:700; line-height:1.55; }
+  .aquaPellet { position:absolute; z-index:6; width:8px; height:8px; border-radius:50%; pointer-events:none;
+    background:radial-gradient(circle at 35% 30%,#ffe9a8,#c47b1e); animation:aquaPelletFall 1.9s ease-in forwards; }
+  @keyframes aquaPelletFall { from{transform:translateY(0);opacity:1} to{transform:translateY(46dvh);opacity:.15} }
+  .aquaFloat { position:absolute; z-index:9; transform:translateX(-50%); pointer-events:none; white-space:nowrap;
+    font-size:15px; font-weight:900; color:#ffd34d; text-shadow:0 2px 6px rgba(0,0,0,.75);
+    animation:aquaFloatUp 1.7s ease-out forwards; }
+  @keyframes aquaFloatUp { from{opacity:0;margin-top:8px} 18%{opacity:1} to{opacity:0;margin-top:-52px} }
+  @media (prefers-reduced-motion:reduce){
+    .aquaPlant,.aquaBubble,.aquaPellet,.aquaFloat{animation:none}
+  }
 
   @media (max-width:520px){
     .pill{padding:5px 7px;font-size:13px;}
@@ -308,13 +394,12 @@
 
   <div id="menuBtns" class="hidden">
     <button class="menuBtn hidden" id="btnChallenge"><span class="ic">🏆</span>Desafio</button>
-    <button class="menuBtn" id="btnBag"><span class="ic">🎒</span>Mochila<span class="badge hidden" id="bagBadge">0</span></button>
+    <button class="menuBtn" id="btnBag"><span class="ic">🐠</span>Aquário<span class="badge hidden" id="bagBadge">0</span></button>
     <button class="menuBtn" id="btnAlbum"><span class="ic">🐟</span>Coleção</button>
     <button class="menuBtn" id="btnMenuBack"><span class="ic">🏠</span>Menu</button>
   </div>
 
   <button id="baitChip" class="hidden">🪱 Isca: Minhoca</button>
-  <div id="biteMark">!</div>
   <div id="toast"></div>
   <div id="banner"><div id="bannerT"></div><div id="bannerS"></div></div>
   <div id="hint" class="hidden"></div>
@@ -329,7 +414,7 @@
   <button id="exitFishBtn" class="hidden">🚶 Sair da pesca</button>
   <button id="racaoBtn" class="hidden">🍚 Jogar ração</button>
   <button id="actionBtn" class="hidden">🎣 PESCAR</button>
-  <div id="version">Versão V12.beta</div>
+  <div id="version">Versão V13.beta</div>
 
   <!-- MENU -->
   <div class="screen hidden" id="menuScreen">
@@ -337,7 +422,7 @@
       <div class="gameTitle">JOGO DE<span class="fish">🎣 PESCA</span></div>
       <p class="tagline">Um campinho, um <b>lagão</b> no meio e duas lojinhas.<br>
       Anda até a beira da água, pesca em <b>primeira pessoa</b> só com a vara na tela,
-      guarda ou vende os peixes e compra vara e isca melhores.<br>
+      guarda os peixes no <b>aquário</b> ou vende, e compra vara, linha e isca melhores.<br>
       Tem <b>46 bichos</b> pra pescar — até <b>tubarão</b>, <b>jacaré verdinho</b> e o
       <b>Peixe Arco-Íris lendário</b>! 🌈 O <b>clima muda</b> enquanto tu pesca:
       <b>dia ☀️, chuvinha 🌧️ e noite 🌙</b>, com um <b>reloginho no canto de cima</b> 🕐 mostrando a hora — e de noite entram os <b>peixes feios do
@@ -353,7 +438,7 @@
       <div id="todayBox">🎯 Missão de hoje: pesca <b>3 peixes</b> e ganha <b>150 🪙</b></div>
       <button class="bigBtn" id="btnSolo">▶ JOGAR SOZINHO</button>
       <button class="bigBtn multi" id="btnMulti">👥 MULTIPLAYER (ATÉ 4)<small>mesmo sistema do A Invasão: código curtinho da sala</small></button>
-      <p class="tagline" style="margin:14px 0 0;font-size:13px;opacity:.8">🕹️ Joystick pra andar • arrasta a tela pra girar a câmera<br>No PC: WASD + mouse • E pra interagir • Espaço pra pescar</p>
+      <p class="tagline" style="margin:14px 0 0;font-size:13px;opacity:.8">🎣 <b>A ponta da vara envergou = peixe fisgou!</b> Aperta pra enrolar a linha!<br>🧵 Na loja tem <b>linhas reforçadas</b> pra peixe grande não arrebentar!<br>🐠 Peixe no <b>aquário</b> come <b>ração</b>, sobe de nível e <b>rende moeda</b> com o tempo!<br>🕹️ Joystick pra andar • arrasta a tela pra girar a câmera<br>No PC: WASD + mouse • E pra interagir • Espaço pra pescar</p>
     </div>
   </div>
 
@@ -363,7 +448,7 @@
       <h2 class="panelT">👥 MULTIPLAYER</h2>
       <p class="tagline">Jogue com seu amigo, cada um no seu celular!<br>
       <b>Um cria a sala</b> e manda o código curtinho. <b>O amigo digita o código</b> e entra — o jogo começa sozinho! ▶<br>
-      Os dois na <b>V12</b>, no mesmo link!<br>
+      Os dois na <b>V13</b>, no mesmo link!<br>
       📱 <b>iPhone e Android juntos funciona!</b> Abre o link no <b>Safari</b> (iPhone) ou <b>Chrome</b> (Android), não dentro do WhatsApp.</p>
       <div id="multiChoice">
         <button class="bigBtn" id="btnHost">🏠 CRIAR SALA</button>
@@ -424,19 +509,42 @@
       <div id="catchRarity">Comum</div>
       <div id="catchInfo"></div>
       <div class="catchBtns">
-        <button id="catchKeep">🎒 GUARDAR<small>na mochila</small></button>
+        <button id="catchKeep">🐠 AQUÁRIO<small>guardar no aquário</small></button>
         <button id="catchSell">💰 VENDER<small id="catchSellVal">+0 🪙 agora</small></button>
       </div>
     </div>
   </div>
 
-  <!-- mochila -->
-  <div class="modal" id="bagModal">
-    <div class="sheet">
-      <button class="closeBtn" data-close="bagModal">✕</button>
-      <h2>🎒 Minha mochila</h2>
-      <div class="sub" id="bagSub"></div>
-      <div id="bagList"></div>
+  <!-- aquário: entra dentro dele e vê os peixes nadando -->
+  <div id="aquaScreen" role="dialog" aria-label="Aquário">
+    <div id="aquaTank" data-tier="0">
+      <div class="aquaRays"></div>
+      <div id="aquaSand"></div>
+      <div class="aquaPlant" style="left:5%;height:132px"></div>
+      <div class="aquaPlant" style="left:11%;height:92px;animation-delay:-1.4s"></div>
+      <div class="aquaPlant" style="right:20%;height:112px;animation-delay:-.7s"></div>
+      <div class="aquaPlant" style="right:4%;height:146px;animation-delay:-2.2s"></div>
+      <div class="aquaRock" style="left:24%;width:74px;height:38px"></div>
+      <div class="aquaRock" style="right:30%;width:52px;height:28px"></div>
+      <svg id="aquaCastle" viewBox="0 0 120 110" aria-hidden="true">
+        <path d="M18 108 V46 h14 V32 h12 v14 h32 V32 h12 v14 h14 v62 Z" fill="#e8c9a0"/>
+        <path d="M14 46 h22 l-11-18 Z M84 46 h22 l-11-18 Z M48 32 h24 l-12-22 Z" fill="#c23b6e"/>
+        <path d="M48 108 V76 a12 12 0 0 1 24 0 v32 Z" fill="#5a3a22"/>
+        <circle cx="25" cy="62" r="5" fill="#2e6ea8"/><circle cx="95" cy="62" r="5" fill="#2e6ea8"/>
+        <circle cx="60" cy="52" r="6" fill="#2e6ea8"/>
+        <path d="M60 10 v-8 M60 2 l12 4 -12 4" stroke="#ffd34d" stroke-width="3" fill="#ffd34d"/>
+      </svg>
+      <svg id="aquaCoral" viewBox="0 0 90 80" aria-hidden="true">
+        <path d="M45 78 V38 M45 52 L24 34 M45 44 L66 26 M24 34 V20 M66 26 V12 M45 38 L36 20" stroke="#ff7d9c" stroke-width="9" stroke-linecap="round" fill="none"/>
+        <circle cx="24" cy="17" r="6" fill="#ffb03a"/><circle cx="66" cy="9" r="6" fill="#ffb03a"/><circle cx="36" cy="17" r="5" fill="#ff5e8a"/>
+      </svg>
+      <div id="aquaFishLayer"></div>
+      <div id="aquaEmpty" class="hidden">🐠 <b>Aquário vazio!</b><br>Pesca na lagoa e toca em <b>🐠 AQUÁRIO</b> pra guardar o peixe aqui.<br>Ele nada aqui dentro, come ração, sobe de nível e rende moeda com o tempo! 🪙</div>
+      <div class="aquaGlass"></div>
+      <div id="aquaHood"></div>
+      <div id="aquaInfo"><div id="aquaTitle">🐠 Aquário</div><div id="aquaSub"></div></div>
+      <button id="aquaExit">🚶 Sair</button>
+      <button id="aquaFeed">🍚 RAÇÃO<small>alimentar os peixes</small></button>
     </div>
   </div>
 
@@ -577,9 +685,44 @@ var BAITS=[
   {name:"Isca Viva",icon:"🦐",price:90, pack:10,desc:"10 unidades. Peixe grande adora!",          luck:1,  item:.02},
   {name:"Isca Brilhante",icon:"✨",price:180,pack:5,desc:"5 unidades. Chama peixe raro e tesouro!",luck:1.8,item:.05}
 ];
+/* linhas: compra na loja e equipa igual vara. Linha mais forte =
+   tensão sobe mais devagar, demora mais pra arrebentar no vermelho e
+   dá pra puxar o peixe um pouquinho mais rápido. A cor da linha na
+   água e no molinete muda pra ver qual tá usando! */
+var LINES=[
+  {name:"Linha Comum",icon:"🧵",price:0,  kg:"5kg", desc:"A linha normal, branquinha. Aguenta peixe pequeno e médio, mas peixe grande arrebenta fácil!",tension:1,  snap:1,   pull:1,   color:0xffffff},
+  {name:"Linha Reforçada",icon:"🪢",price:120,kg:"12kg",desc:"Verde neon e bem mais forte: a tensão sobe mais devagar e demora mais pra arrebentar.",tension:.82,snap:1.4, pull:1.07,color:0x7dff4d},
+  {name:"Linha Multifilamento",icon:"💙",price:350,kg:"25kg",desc:"Azul brilhante, de pescador sério: aguenta peixe épico puxando de volta sem arrebentar!",tension:.68,snap:1.7, pull:1.15,color:0x2ec4ff},
+  {name:"Linha de Aço",icon:"⛓️",price:800,kg:"50kg",desc:"⛓️ A mais forte de todas, dourada: jacaré, tubarão e lendário podem puxar que ela aguenta!",tension:.55,snap:2.1, pull:1.24,color:0xffd34d}
+];
 /* ração: compra na loja, joga na água pescando e chama peixe raro/lendário */
 var RACAO={name:"Ração de Peixe",icon:"🍚",price:50,pack:5,
-  desc:"Joga na água enquanto pesca: por 1 minuto aumenta MUITO a chance de peixe raro, épico e lendário! Toca em 🍚 Jogar ração na hora da pesca."};
+  desc:"Serve pra duas coisas: joga na água pescando pra chamar peixe raro e lendário por 1 minuto, E alimenta os peixes do aquário pra eles subirem de nível e renderem mais moeda! 🐠"};
+/* aquários: começa com o pequeno (10 peixes) e compra maiores na loja.
+   Peixe guardado nada no aquário, come ração, sobe de nível (até o 5)
+   e rende moeda com o tempo — peixe raro e de nível alto rende mais. */
+var AQUARIUMS=[
+  {name:"Aquário Pequeno",icon:"🐠",price:0,   cap:10,desc:"O aquário de começo: cabem 10 peixes nadando, com plantinha e castelinho."},
+  {name:"Aquário Médio",  icon:"🫧",price:400, cap:20,desc:"O dobro de espaço: cabem 20 peixes! Mais plantinha e mais bolha."},
+  {name:"Aquário Grande", icon:"🐟",price:1000,cap:30,desc:"Grandão e bonitinho: cabem 30 peixes, com coral enfeitando o fundo."},
+  {name:"Aquário Gigante",icon:"🦈",price:2200,cap:40,desc:"Enorme! Cabem 40 peixes nadando pra todo lado, até tubarão fica confortável."},
+  {name:"Aquário de Luxo",icon:"👑",price:4500,cap:60,desc:"👑 O palácio dos peixes: cabem 60, com moldura dourada brilhando e água cristalina!"}
+];
+var AQUA_XP=[0,2,5,9,14]; /* rações (rodadas) pra chegar nos níveis 1..5 */
+function aquaCap(){return AQUARIUMS[S.aquarium].cap;}
+function aquaFishList(){return S.bag.filter(function(it){return !it.isItem;});}
+function aquaLevelOf(xp){var lv=1;for(var i=1;i<AQUA_XP.length;i++)if(xp>=AQUA_XP[i])lv=i+1;return lv;}
+/* moeda por minuto de um peixe: raridade e valor mandam, nível multiplica.
+   Comum rende pouquinho; lendário nível 5 rende bem (teto por raridade). */
+function aquaIncome(it){
+  if(it.isItem)return 0;
+  var cap=[5,15,35,70][it.rar]||5;
+  var v=Math.round((2+it.rar*3)*(it.level||1)*(.7+(it.value||0)/300));
+  return Math.max(1,Math.min(cap,v));
+}
+function aquaRate(){return aquaFishList().reduce(function(a,it){return a+aquaIncome(it);},0);}
+function aquaFeedCost(){return Math.max(1,Math.ceil(aquaFishList().length/5));}
+var aquaOfflineGain=0; /* moeda que o aquario rendeu com o jogo fechado */
 var SHIRT_COLORS=[0x2e9e5b,0x2e7ab8,0xe08a2e,0xc23b6e,0x7a4fd0,0xd8d8d8];
 var PLAYER_NAMES=["Você","Amigo","Amigo 2","Amigo 3"];
 
@@ -589,8 +732,11 @@ var S={
   rod:0,ownedRods:[true,false,false,false,false],
   rodDur:RODS.map(function(r){return r.dur;}), /* durabilidade atual de cada vara */
   bait:0,baitCount:[0,0,0,0], /* minhoca infinita */
+  line:0,ownedLines:[true,false,false,false], /* linha equipada + linhas compradas */
   racao:0,         /* pacotes de racao guardados (unidades) */
-  bag:[],          /* {name,weight,value,icon,rar,isItem} guardados */
+  bag:[],          /* peixes do AQUARIO {name,weight,value,icon,rar,isItem,level,xp} */
+  aquarium:0,ownedAquariums:[true,false,false,false,false],
+  aquaLast:0,      /* ultima vez que o aquario rendeu (pra render fora do jogo) */
   collection:{},   /* nome -> {count,biggest} */
   trophy:false,    /* selo+trofeu de Melhor Pescador (Peixe Arco-Iris) */
   daily:{date:"",caught:0,claimed:false,dayCaught:0}, /* missao do dia + peixe do dia */
@@ -628,12 +774,32 @@ function loadGame(){
     S.baitCount=S.baitCount.map(function(v){return Math.floor(num(v,0));});
     S.bait=Math.min(BAITS.length-1,Math.floor(num(S.bait,0)));
     if(S.bait>0&&S.baitCount[S.bait]<=0)S.bait=0;
+    if(!Array.isArray(S.ownedLines))S.ownedLines=[true,false,false,false];
+    while(S.ownedLines.length<LINES.length)S.ownedLines.push(false);
+    S.ownedLines[0]=true;
+    S.line=Math.min(LINES.length-1,Math.floor(num(S.line,0)));
+    if(!S.ownedLines[S.line])S.line=0;
     if(!Array.isArray(S.bag))S.bag=[];
     S.bag=S.bag.filter(function(it){return it&&it.name;}).map(function(it){
       it.weight=num(it.weight,0);it.value=Math.floor(num(it.value,0));
       it.rar=Math.min(3,Math.max(0,Math.floor(num(it.rar,0))));
+      it.xp=Math.max(0,Math.floor(num(it.xp,0)));
+      it.level=aquaLevelOf(it.xp);
       return it;
     });
+    if(!Array.isArray(S.ownedAquariums))S.ownedAquariums=[true,false,false,false,false];
+    while(S.ownedAquariums.length<AQUARIUMS.length)S.ownedAquariums.push(false);
+    S.ownedAquariums[0]=true;
+    S.aquarium=Math.min(AQUARIUMS.length-1,Math.floor(num(S.aquarium,0)));
+    if(!S.ownedAquariums[S.aquarium])S.aquarium=0;
+    /* aquario rendeu enquanto o jogo tava fechado (teto de 3 horas) */
+    S.aquaLast=num(S.aquaLast,0);
+    if(S.aquaLast>0){
+      var mins=Math.min(180,(Date.now()-S.aquaLast)/60000);
+      if(mins>1)aquaOfflineGain=Math.floor(aquaRate()*mins);
+      if(aquaOfflineGain>0)S.coins+=aquaOfflineGain;
+    }
+    S.aquaLast=Date.now();
     if(!S.collection||typeof S.collection!=="object")S.collection={};
     S.myColor=Math.floor(num(S.myColor,0))%SHIRT_COLORS.length;
     S.trophy=!!S.trophy;
@@ -691,7 +857,7 @@ var P={ /* jogador local */
 };
 var cam={yaw:Math.PI,pitch:.42,dist:9.5,mode:"third",blend:0}; /* blend 0=terceira,1=primeira */
 var FISHING={state:"off",power:0,powerDir:1,castT:0,from:null,to:null,dist:0,
-  waitT:0,biteAt:0,nibbleAt:0,biteT:0,fish:null,isItem:false,tension:0,progress:0,
+  waitT:0,biteAt:0,nibbleAt:0,biteT:0,rodBend:0,nibbleT:0,fish:null,isItem:false,tension:0,progress:0,
   dangerT:0,pullT:0,pulling:false,holding:false,pending:null,faceYaw:0,centerYaw:0,lookPitch:0,spot:null,baitUsed:0,castId:0,chestCatch:false,chestHooked:false};
 
 /* ================= CLIMA: DIA -> CHUVINHA -> NOITE =================
@@ -1236,14 +1402,14 @@ function refreshHUD(){
   refreshDailyUI();
   $("coins").textContent=S.coins;
   $("level").textContent=S.level;
-  var n=S.bag.length,b=$("bagBadge");
+  var n=aquaFishList().length,b=$("bagBadge");
   b.textContent=n;b.classList.toggle("hidden",n===0);
   var bait=BAITS[S.bait];
   $("trophyPill").classList.toggle("hidden",!S.trophy);
   updateRacaoBtn();
   var durPct=Math.round(rodDurPct());
   $("baitChip").textContent=bait.icon+" "+bait.name+(S.bait>0?" x"+S.baitCount[S.bait]:"")+" • "+RODS[S.rod].icon+" "+RODS[S.rod].name.replace("Varinha de ","").replace("Vara de ","").replace("Vara ","")+
-    " "+durPct+"%"+(rodBroken()?" 💥":durPct<=25?" ⚠️":"");
+    " "+durPct+"%"+(rodBroken()?" 💥":durPct<=25?" ⚠️":"")+" • "+LINES[S.line].icon+LINES[S.line].kg;
 }
 function racaoActive(){return G.time<G.racaoUntil;}
 function updateRacaoBtn(){
@@ -1540,7 +1706,7 @@ var LAKE={x:0,z:0,rx:18.5,rz:13.5}; /* V3: lagao bem maior */
 var WORLD_R=38;
 var SHOPS={
   sell:{x:-21,z:-18,name:"Peixaria do Zé",icon:"🐟",awning:["#2e9e5b","#ffffff"],sign:"🐟 PEIXARIA\nVENDE PEIXE"},
-  buy:{x:21,z:-18,name:"Loja de Pesca",icon:"🎣",awning:["#f07d12","#ffffff"],sign:"🎣 LOJA DE PESCA\nVARA • ISCA • RAÇÃO"}
+  buy:{x:21,z:-18,name:"Loja de Pesca",icon:"🎣",awning:["#f07d12","#ffffff"],sign:"🎣 LOJA DE PESCA\nVARA • LINHA • ISCA"}
 };
 /* lugares de pesca ao redor do lagao: cada um tem sua fama */
 var SPOTS=[
@@ -1647,7 +1813,7 @@ function initThree(){
   bobberMesh.add(bTop);bobberMesh.add(bBot);bobberMesh.visible=false;scene.add(bobberMesh);
   var linePts=[];for(var li=0;li<18;li++)linePts.push(new THREE.Vector3());
   var lineGeo=new THREE.BufferGeometry().setFromPoints(linePts);
-  lineMesh=new THREE.Line(lineGeo,new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.95}));
+  lineMesh=new THREE.Line(lineGeo,new THREE.LineBasicMaterial({color:LINES[S.line].color,transparent:true,opacity:.95}));
   lineMesh.visible=false;lineMesh.frustumCulled=false;scene.add(lineMesh);
   catchFishMesh=buildFishMesh(0x8fae94,0x4d7263,1);
   catchFishMesh.visible=false;scene.add(catchFishMesh);
@@ -2785,9 +2951,11 @@ function setRodColor(mesh,colorHex){
     if(o.isMesh&&o.geometry&&o.geometry.type==="CylinderGeometry"&&o.position.y>1)o.material=mat(colorHex);
   });
 }
-/* vara em primeira pessoa (colada na câmera), em duas partes pra poder
-   trincar e QUEBRAR: a parte de cima dobra e fica pendurada quando quebra */
-var rodUpper=null,rodBlankLow=null,rodBlankUp=null,rodCracks=[],rodSplinters=[],rodSparkle=null;
+/* vara em primeira pessoa (colada na câmera). A METADE DE CIMA tem duas
+   juntas (rodUpper + rodTipSeg) pra ENVERGAR em curva quando o peixe
+   fisga — é a envergada que avisa, sem sinalzinho na tela! Quebrada,
+   essa metade dobra e fica pendurada. */
+var rodUpper=null,rodTipSeg=null,rodBlankLow=null,rodBlankUp=null,rodBlankTip=null,rodSpool=null,rodCracks=[],rodSplinters=[],rodSparkle=null;
 var rodWearStage=-1,rodWearRod=-1;
 function buildRodView(){
   rodView=new THREE.Group();
@@ -2795,14 +2963,17 @@ function buildRodView(){
   rodBlankLow=cyl(.0158,.026,1.65,rodColor,0,.625,0,rodView,8);
   rodBlankLow.castShadow=false;
   rodUpper=new THREE.Group();rodUpper.position.y=1.45;rodView.add(rodUpper);
-  rodBlankUp=cyl(.008,.0158,1.25,rodColor,0,.625,0,rodUpper,8);
+  rodBlankUp=cyl(.0115,.0158,.68,rodColor,0,.34,0,rodUpper,8);
   rodBlankUp.castShadow=false;
+  rodTipSeg=new THREE.Group();rodTipSeg.position.y=.66;rodUpper.add(rodTipSeg);
+  rodBlankTip=cyl(.008,.0115,.59,rodColor,0,.295,0,rodTipSeg,8);
+  rodBlankTip.castShadow=false;
   var grip=cyl(.045,.05,.62,0x20262b,0,-.05,0,rodView,10);grip.castShadow=false;
   rodReel=new THREE.Group();rodReel.position.set(0,.28,.1);rodView.add(rodReel);
   var reelBody=cyl(.09,.09,.08,0x39434c,0,0,0,rodReel,14);
   reelBody.rotation.x=Math.PI/2;reelBody.castShadow=false;
-  var spool=cyl(.068,.068,.1,0xc8d4dc,0,0,0,rodReel,14);
-  spool.rotation.x=Math.PI/2;spool.castShadow=false;
+  rodSpool=cyl(.068,.068,.1,LINES[S.line].color,0,0,0,rodReel,14);
+  rodSpool.rotation.x=Math.PI/2;rodSpool.castShadow=false;
   /* manivela do molinete: gira quando aperta pra enrolar */
   var crank=box(.035,.2,.03,0xf0a81e,0,.1,.07,rodReel);crank.castShadow=false;
   var knob=cyl(.045,.045,.09,0x20262b,0,.21,.1,rodReel,10);
@@ -2812,16 +2983,20 @@ function buildRodView(){
     var ring=new THREE.Mesh(new THREE.TorusGeometry(.045-(y*.008),.006,6,14),mat(0xdcebf5));
     ring.position.set(0,y,.035);rodView.add(ring);
   });
-  [1.9,2.4,2.72].forEach(function(y){
+  [1.9].forEach(function(y){
     var ring=new THREE.Mesh(new THREE.TorusGeometry(.045-(y*.008),.006,6,14),mat(0xdcebf5));
     ring.position.set(0,y-1.45,.035);rodUpper.add(ring);
+  });
+  [2.4,2.72].forEach(function(y){
+    var ring=new THREE.Mesh(new THREE.TorusGeometry(.045-(y*.008),.006,6,14),mat(0xdcebf5));
+    ring.position.set(0,y-2.11,.035);rodTipSeg.add(ring);
   });
   /* TRINCAS: risquinhos escuros em zigue-zague na frente da vara, que vao
      aparecendo conforme a durabilidade cai. Farpas saem quando ta feio. */
   rodCracks=[];rodSplinters=[];
   [.45,.8,1.1,1.35,1.65,1.95,2.25,2.5].forEach(function(y,ci){
-    var parent=y<1.45?rodView:rodUpper;
-    var ly=y<1.45?y:y-1.45;
+    var parent=y<1.45?rodView:(y<2.11?rodUpper:rodTipSeg);
+    var ly=y<1.45?y:(y<2.11?y-1.45:y-2.11);
     var r=.026-(y+.2)/2.9*.018;
     var crack=new THREE.Group();crack.position.set(0,ly,r+.004);parent.add(crack);
     [[.02,-.13,.55],[-.02,0,-.55],[.015,.13,.5]].forEach(function(seg){
@@ -2839,10 +3014,10 @@ function buildRodView(){
   /* brilho dourado da Vara Dourada (so aparece com ela na mao) */
   rodSparkle=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex(),color:0xffd34d,
     transparent:true,opacity:.6,depthWrite:false}));
-  rodSparkle.scale.set(.6,.6,1);rodSparkle.position.set(0,2.15,.06);
-  rodSparkle.visible=false;rodView.add(rodSparkle);
+  rodSparkle.scale.set(.6,.6,1);rodSparkle.position.set(0,.05,.06);
+  rodSparkle.visible=false;rodTipSeg.add(rodSparkle);
   /* sem maos/corpo: so a vara na tela, pra ver o peixe */
-  rodViewTip=new THREE.Object3D();rodViewTip.position.set(0,1.27,0);rodUpper.add(rodViewTip);
+  rodViewTip=new THREE.Object3D();rodViewTip.position.set(0,.61,0);rodTipSeg.add(rodViewTip);
   rodView.position.set(.34,-.52,-1.05);rodView.scale.setScalar(.8);
   rodView.rotation.set(-.55,0,.2);
   rodView.visible=false;
@@ -2865,6 +3040,10 @@ function refreshRodWear(force){
     rodUpper.rotation.z=broken?-.95:0;
     rodUpper.rotation.x=broken?.35:0;
   }
+  if(rodTipSeg){
+    rodTipSeg.rotation.z=broken?-.4:0;
+    rodTipSeg.rotation.x=broken?.18:0;
+  }
   var base=new THREE.Color(RODS[S.rod].color);
   var worn=base.clone().lerp(new THREE.Color(0x6b5a44),(1-pct/100)*.55);
   if(S.rod===4&&!broken){
@@ -2872,13 +3051,20 @@ function refreshRodWear(force){
     var gold=new THREE.MeshLambertMaterial({color:0xf2c230,emissive:0x8a5a00,emissiveIntensity:.45});
     if(rodBlankLow)rodBlankLow.material=gold;
     if(rodBlankUp)rodBlankUp.material=gold;
+    if(rodBlankTip)rodBlankTip.material=gold;
   }else{
     if(rodBlankLow)rodBlankLow.material=mat(worn.getHex());
     if(rodBlankUp)rodBlankUp.material=mat(worn.getHex());
+    if(rodBlankTip)rodBlankTip.material=mat(worn.getHex());
   }
   if(rodSparkle)rodSparkle.visible=(S.rod===4&&!broken);
   if(playerMesh&&playerMesh.userData.rodMesh)
     playerMesh.userData.rodMesh.material=mat(broken?0x777777:worn.getHex());
+}
+/* cor da linha equipada: na agua e enrolada no molinete */
+function refreshLineColor(){
+  if(lineMesh)lineMesh.material.color.setHex(LINES[S.line].color);
+  if(rodSpool)rodSpool.material=mat(LINES[S.line].color);
 }
 function refreshRodColors(){
   var c=RODS[S.rod].color;
@@ -2891,7 +3077,7 @@ var joy={active:false,id:null,x:0,y:0};
 var dragCam={active:false,id:null,lx:0,ly:0};
 var keys={};
 function modalOpen(){
-  return !!document.querySelector(".modal.show")||$("catchCard").classList.contains("show");
+  return !!document.querySelector(".modal.show")||$("catchCard").classList.contains("show")||$("aquaScreen").classList.contains("show");
 }
 function resetControls(){
   joy.active=false;joy.id=null;joy.x=0;joy.y=0;
@@ -2971,7 +3157,8 @@ function setupInput(){
     if(G.mode!=="playing")return;
     if(e.code==="KeyE"&&cam.mode==="third"&&interactTarget)doInteract();
     if(e.code==="Escape"){
-      if(modalOpen())closeAllModals();
+      if(aquaOpen)closeAquarium();
+      else if(modalOpen())closeAllModals();
       else if(cam.mode==="first")exitFishing();
     }
     if(e.code==="KeyR"&&cam.mode==="first"&&!e.repeat)throwRacao();
@@ -3073,7 +3260,7 @@ function onPier(x,z){
 }
 function updateMovement(dt){
   if(G.mode!=="playing"||cam.mode!=="third")return;
-  if(modalOpen()){ /* lojinha/mochila aberta: personagem para, nao anda atras */
+  if(modalOpen()){ /* lojinha/aquário aberto: personagem para, nao anda atras */
     P.moving=0;
     playerMesh.position.copy(P.pos);playerMesh.rotation.y=P.yaw;
     animateCharacter(playerMesh,P.walkPhase,0,P.act,G.time);
@@ -3151,7 +3338,7 @@ function animateCharacter(mesh,phase,moving,act,t){
     /* pescando: braços pra frente segurando a vara */
     u.armL.rotation.x=-.85+Math.sin(t*2.2)*.04;
     u.armR.rotation.x=-.95+(act==="reeling"?Math.sin(t*14)*.09:Math.sin(t*2.2)*.04);
-    u.rod.rotation.x=act==="reeling"?-1.25:-1.1;
+    u.rod.rotation.x=act==="bite"?-1.5+Math.sin(t*16)*.08:(act==="reeling"?-1.38:-1.1);
     u.rod.rotation.z=0;
   }
 }
@@ -3166,9 +3353,9 @@ function updateInteract(){
   var spot=nearestSpot(P.pos.x,P.pos.z);
   var target=null,label="",cls="",hintTxt="";
   if(dSell<3.2){target="sell";label="🐟 VENDER PEIXES";cls="shop";
-    hintTxt="Peixaria do Zé: vende os peixes da mochila com +10% de bônus!";}
+    hintTxt="Peixaria do Zé: vende os peixes do aquário com +10% de bônus!";}
   else if(dBuy<3.2){target="buy";label="🎣 LOJA DE PESCA";cls="shop";
-    hintTxt="Loja de Pesca: varas, iscas e ração pra chamar peixe raro! 🍚";}
+    hintTxt="Loja de Pesca: varas, linhas reforçadas, iscas e ração! 🧵🍚";}
   else if(nearWater){target="fish";label="🎣 PESCAR";cls="";
     hintTxt=spot?(spot.icon+" "+spot.name+" — "+spot.tip)
                 :"Beira do lagão! Toca em PESCAR pra mirar na vara 🎣";}
@@ -3225,13 +3412,32 @@ function updateCamera(dt){
   camera.lookAt(look);
   rodView.visible=b>.3;          /* so a vara na tela */
   playerMesh.visible=b<.3;       /* corpo nunca fica na frente */
-  /* vara em primeira pessoa balança / enverga */
+  /* vara em primeira pessoa balança / ENVERGA: a metade de cima curva
+     (duas juntas) quando o peixe fisga e na briga — que nem de verdade,
+     sem sinalzinho vermelho. Beliscando = envergadinha; fisgou = a
+     ponta enverga de uma vez e fica tremendo/puxando: aí aperta pra
+     começar a enrolar a linha! */
   if(rodView.visible){
-    var t=G.time;
-    var bend=FISHING.state==="reeling"?FISHING.tension/100:0;
-    rodView.rotation.x=-.62-bend*.38+Math.sin(t*1.7)*.018;
-    rodView.rotation.z=.2-bend*.12+Math.sin(t*23)*bend*.02;
-    rodView.position.y=-.52+Math.sin(t*1.7)*.012-bend*.05;
+    var t=G.time,st=FISHING.state,bendTarget=0,bendRate=6;
+    if(st==="bite"){bendTarget=.95+Math.sin(t*16)*.07;bendRate=16;}
+    else if(st==="reeling"){bendTarget=.3+FISHING.tension/100*.7+(FISHING.pulling?.1:0);bendRate=9;}
+    else if(st==="waiting"&&FISHING.nibbleT>0){bendTarget=.24*Math.sin(Math.PI*(1-FISHING.nibbleT/.5));bendRate=12;}
+    else if(st==="charging")bendTarget=FISHING.power/100*.15;
+    else if(st==="casting")bendTarget=Math.sin(FISHING.castT*Math.PI)*.3;
+    else if(st==="jump")bendTarget=.35;
+    if(rodBroken())bendTarget=0;
+    FISHING.rodBend=(FISHING.rodBend||0)+(bendTarget-(FISHING.rodBend||0))*Math.min(1,dt*bendRate);
+    var bend=Math.max(-.2,Math.min(1.1,FISHING.rodBend));
+    if(rodUpper&&rodTipSeg){
+      var broken=rodBroken();
+      rodUpper.rotation.x=(broken?.35:0)-bend*.52;
+      rodUpper.rotation.z=(broken?-.95:0)+bend*.12+Math.sin(t*23)*bend*.015;
+      rodTipSeg.rotation.x=(broken?.18:0)-bend*.55;
+      rodTipSeg.rotation.z=(broken?-.4:0)+bend*.08;
+    }
+    rodView.rotation.x=-.62-bend*.16+Math.sin(t*1.7)*.018;
+    rodView.rotation.z=.2+bend*.04+Math.sin(t*23)*bend*.02;
+    rodView.position.y=-.52+Math.sin(t*1.7)*.012-bend*.03;
     if(FISHING.state==="reeling"){
       var spin=FISHING.holding?13:(FISHING.pulling?-3.5:0);
       FISHING.reelRot=(FISHING.reelRot||0)+spin*dt;
@@ -3290,7 +3496,6 @@ function exitFishing(){
   cam.mode="third";FISHING.state="off";P.act="idle";P.bob=null;P.moving=0;
   playerMesh.visible=true;
   bobberMesh.visible=false;lineMesh.visible=false;catchFishMesh.visible=false;
-  $("biteMark").style.display="none";
   showMeters(false,false);
   $("exitFishBtn").classList.add("hidden");
   $("racaoBtn").classList.add("hidden");
@@ -3332,7 +3537,7 @@ function pickCatch(){
   var racao=racaoActive(); /* racao na agua chama os grandes! */
   var nightF=WEATHER.night,rainF=WEATHER.rain; /* clima manda nos peixes! */
   var weights=FISH.map(function(f){
-    var base=[100,40,12,2.7][f.rar];
+    var base=[100,46,14,3.1][f.rar]; /* brilhantes um pouquinho mais faceis */
     var w=base*f.wgt*Math.pow(1+luck,f.rar*.85);
     if(racao)w*=[.5,2.6,4,5.5][f.rar]; /* raro/epico/lendario muito mais chance */
     if(spot&&spot.fav&&f.type===spot.fav)w*=7;          /* fama do lugar */
@@ -3428,8 +3633,10 @@ function landBobber(){
   sendStateNow();
 }
 function startBite(){
+  /* FISGOU: nada de sinalzinho vermelho nem botão mudando — a ponta da
+     vara enverga metade dela (updateCamera) e a boia afunda. Aí aperta
+     o mesmo botão pra começar a enrolar a linha, que nem de verdade. */
   FISHING.state="bite";FISHING.biteT=0;P.act="bite";
-  setFishAction("❗ PUXA!","bite");
   hint("");
   sfx("bite");spawnSplash(P.bob,12);addRipple(P.bob);
   if(navigator.vibrate)navigator.vibrate(120);
@@ -3450,7 +3657,6 @@ function hookFish(){
   FISHING.dangerT=0;FISHING.pullT=1+Math.random();FISHING.pulling=false;
   FISHING.reelJumpT=.9+Math.random()*1.1;FISHING.reelJumpK=-1;FISHING.pullOffset=0; /* pulinhos + puxao na briga */
   FISHING.holding=false;P.act="reeling";
-  $("biteMark").style.display="none";
   showMeters(false,true);
   setFishAction('<span class="reelArm"></span><span class="reelLab">MOLINETE</span>',"reel");
   $("racaoBtn").classList.add("hidden"); /* tela limpa na briga */
@@ -3478,7 +3684,6 @@ function escapeFish(reason){
   FISHING.state="idle";FISHING.fish=null;FISHING.holding=false;
   P.act="fishing";P.bob=null;shadowTarget=null;
   bobberMesh.visible=false;lineMesh.visible=false;catchFishMesh.visible=false;
-  $("biteMark").style.display="none";
   showMeters(false,false);
   $("racaoBtn").classList.remove("hidden");
   $("baitChip").classList.remove("hidden");
@@ -3496,8 +3701,8 @@ function escapeFish(reason){
       (S.rod===0?"Compra outra bem baratinha na <b>Loja de Pesca</b>: só "+RODS[0].price+" 🪙 🎋"
                 :"Conserta ela na <b>Loja de Pesca</b> ou usa outra vara 🎣"),4400,{front:true});
   }
-  else if(reason==="snap"){sfx("snap");toast("💥 A linha arrebentou! Solta um pouco quando a tensão ficar vermelha.",2600,{front:true});}
-  else if(reason==="early"){sfx("escape");toast("🐟 Assustou o peixe! Espera o ❗ aparecer.",2600,{front:true});}
+  else if(reason==="snap"){sfx("snap");toast("💥 A linha arrebentou! Solta um pouco quando a tensão ficar vermelha"+(S.line<LINES.length-1?" — ou compra uma <b>linha reforçada</b> na Loja de Pesca 🧵":"")+".",3200,{front:true});}
+  else if(reason==="early"){sfx("escape");toast("🐟 Assustou o peixe! Espera a <b>ponta da vara envergar</b> pra apertar 🎣",3000,{front:true});}
   else{sfx("escape");toast("🐟 O peixe escapou… foi por pouco!",2600,{front:true});}
   if(reason==="snap"||reason==="late")warnRodWear();
   refreshHUD();saveGame();
@@ -3512,7 +3717,6 @@ function startCatchJump(){
   showMeters(false,false);
   setFishAction("🎣","");
   hint("");
-  $("biteMark").style.display="none";
   lineMesh.visible=true;bobberMesh.visible=false;
   if(!FISHING.isItem){
     setCatchMesh(f);
@@ -3639,6 +3843,12 @@ function showCatchCard(){
   else if(!p.isItem&&f.night)
     $("catchInfo").innerHTML+="🌙 Peixe feio do <b>fundão do oceano</b> — só aparece de noite!<br>";
   $("catchSellVal").textContent="+"+p.value+" 🪙 agora";
+  var keepBtn=$("catchKeep"),nFish=aquaFishList().length,full=!p.isItem&&nFish>=aquaCap();
+  keepBtn.disabled=full;
+  keepBtn.innerHTML=full
+    ?"🫧 AQUÁRIO CHEIO<small>"+nFish+"/"+aquaCap()+" — vende ou compra um maior na loja</small>"
+    :(p.isItem?"🫧 GUARDAR<small>de enfeite no aquário</small>"
+              :"🐠 AQUÁRIO<small>guardar no aquário ("+nFish+"/"+aquaCap()+") • rende +"+aquaIncome({rar:p.rar,value:p.value,level:1,isItem:false})+" 🪙/min</small>");
   $("catchCard").classList.add("show");
   $("actionBtn").classList.add("hidden"); /* sem botao atras da carta */
   refreshHUD();saveGame();
@@ -3651,10 +3861,16 @@ function finishCatch(keep){
   var p=FISHING.pending;
   if(!p)return;
   $("catchCard").classList.remove("show");
-  if(keep){
-    S.bag.push({name:p.name,weight:p.weight,value:p.value,rar:p.rar,icon:p.icon,isItem:p.isItem});
-    toast("🎒 "+p.name+" guardado na mochila! Vende na Peixaria do Zé por "+Math.round(p.value*1.1)+" 🪙",3000);
-    sfx("click");
+  if(keep&&!p.isItem&&aquaFishList().length>=aquaCap()){
+    toast("🫧 Aquário cheio ("+aquaCap()+" peixes)! Vende esse ou compra um aquário maior na Loja de Pesca 🐠",3600);
+    sfx("click");keep=false; /* vende pra nao perder o peixe */
+    S.coins+=p.value;
+  }else if(keep){
+    S.bag.push({name:p.name,weight:p.weight,value:p.value,rar:p.rar,icon:p.icon,isItem:p.isItem,level:1,xp:0});
+    S.aquaLast=Date.now();
+    if(p.isItem)toast("🫧 "+p.name+" foi de enfeite pro aquário! Na Peixaria do Zé vale "+Math.round(p.value*1.1)+" 🪙",3200);
+    else toast("🐠 "+p.name+" entrou no aquário ("+aquaFishList().length+"/"+aquaCap()+")! Alimenta com ração pra subir de nível e render moeda 🪙",3600);
+    sfx("splash");
   }else{
     S.coins+=p.value;
     toast("💰 Vendeu o "+p.name+" por +"+p.value+" 🪙");
@@ -3695,10 +3911,11 @@ function updateFishing(dt){
     FISHING.waitT+=dt;
     bobberMesh.position.copy(P.bob);
     bobberMesh.position.y=.12+Math.sin(G.time*2.6)*.045;
+    if(FISHING.nibbleT>0)FISHING.nibbleT-=dt;
     if(FISHING.waitT>=FISHING.nibbleAt&&FISHING.nibbleAt>0){
-      FISHING.nibbleAt=-1;sfx("nibble");addRipple(P.bob);
+      FISHING.nibbleAt=-1;FISHING.nibbleT=.5;sfx("nibble");addRipple(P.bob);
       bobberMesh.position.y-=.07;
-      /* beliscando: so a boia/ondinha avisa, sem letra na tela */
+      /* beliscando: envergadinha na ponta + boia/ondinha, sem letra na tela */
     }
     if(Math.random()<dt*.5)addRipple(P.bob);
     if(FISHING.waitT>=FISHING.biteAt)startBite();
@@ -3707,16 +3924,11 @@ function updateFishing(dt){
     FISHING.biteT+=dt;
     bobberMesh.position.copy(P.bob);
     bobberMesh.position.y=-.05+Math.sin(G.time*30)*.03;
-    /* ❗ em cima da boia */
-    var proj=P.bob.clone();proj.y+=.7;proj.project(camera);
-    var bm=$("biteMark");
-    bm.style.display="block";
-    bm.style.left=((proj.x*.5+.5)*window.innerWidth)+"px";
-    bm.style.top=((-proj.y*.5+.5)*window.innerHeight)+"px";
-    if(FISHING.biteT>1.9){$("biteMark").style.display="none";escapeFish("late");}
+    /* sem sinalzinho: quem avisa é a metade da vara envergando */
+    if(FISHING.biteT>1.9)escapeFish("late");
   }
   else if(st==="reeling"){
-    var rod=RODS[S.rod];
+    var rod=RODS[S.rod],line=LINES[S.line];
     var str=FISHING.isItem?1.2:FISHING.fish.str;
     FISHING.pullT-=dt;
     if(FISHING.pullT<=0){
@@ -3727,10 +3939,10 @@ function updateFishing(dt){
       if(FISHING.pulling)sfx("click"); /* puxao se ve na LINHA andando, sem aviso escrito */
     }
     if(FISHING.holding){
-      FISHING.tension+=(8+str*2+(FISHING.pulling?str*4.4:0))*rod.tension*dt;
+      FISHING.tension+=(8+str*2+(FISHING.pulling?str*4.4:0))*rod.tension*line.tension*dt;
       /* puxando de volta, ele quase nao vem — peixe forte ate ganha linha */
       var gain=FISHING.pulling?Math.max(-.3,.45-str*.055):1;
-      FISHING.progress+=(15*rod.reel)*gain*dt*(17.5/(11+str));
+      FISHING.progress+=(15*rod.reel*line.pull)*gain*dt*(17.5/(11+str));
       if(Math.random()<dt*14)sfx("click");
     }else{
       FISHING.tension-=30*dt;
@@ -3817,7 +4029,7 @@ function updateFishing(dt){
     if(FISHING.pulling&&Math.random()<dt*16)spawnSplash(fp,2);
     if(FISHING.progress>=100)prepareCatch();
     else if(S.rodDur[S.rod]<=0)escapeFish("rod"); /* a vara quebrou na briga! */
-    else if(FISHING.dangerT>.85)escapeFish("snap"); /* folga pra soltar a tempo */
+    else if(FISHING.dangerT>.85*line.snap)escapeFish("snap"); /* linha forte demora mais pra arrebentar */
   }
   else if(st==="jump"){
     updateCatchJump(dt);
@@ -3962,7 +4174,7 @@ function updateWaterFx(dt){
   });
 }
 
-/* ================= MOCHILA / LOJINHAS / COLEÇÃO ================= */
+/* ================= AQUÁRIO / LOJINHAS / COLEÇÃO ================= */
 function openModal(id){
   resetControls();
   $(id).classList.add("show");
@@ -3989,29 +4201,210 @@ function bagRowHTML(item,i,mode){
     :'<span class="val">'+price+' 🪙</span>';
   return '<div class="row"><span class="ic">'+art+'</span><span class="info"><h3>'+item.name+
     ' <span style="color:'+RARITY[item.rar].color+';font-size:12px">★ '+RARITY[item.rar].name+'</span></h3><p>'+
-    (item.isItem?"Tesouro pescado":"Peso: "+fmtWeight(item.weight))+
-    (mode==="bag"?" • na peixaria vale "+Math.round(item.value*1.1)+" 🪙":"")+
+    (item.isItem?"Tesouro de enfeite no aquário"
+      :"Peso: "+fmtWeight(item.weight)+" • Nv "+(item.level||1)+" • rende +"+aquaIncome(item)+" 🪙/min no aquário")+
     '</p></span>'+btn+'</div>';
 }
-function renderBag(){
-  var total=bagValue();
-  $("bagSub").innerHTML=S.bag.length
-    ?"Você tem <b>"+S.bag.length+"</b> item(ns) guardado(s), valendo <b>"+total+" 🪙</b> — na <b>Peixaria do Zé</b> (noroeste da lagoa) vende por <b>"+Math.round(total*1.1)+" 🪙</b> (+10%)!"
-    :"Mochila vazia. Pesca na beira da lagoa e toca em <b>GUARDAR</b> pra juntar peixe aqui! 🎣";
-  $("bagList").innerHTML=S.bag.length
-    ?S.bag.map(function(it,i){return bagRowHTML(it,i,"bag");}).join("")
-    :'<div class="emptyBox">🎒<br>Nada aqui ainda…<br>vai pescar!</div>';
+/* ================= TELA DO AQUÁRIO =================
+   Aperta em 🐠 Aquário e entra dentro dele: os peixes guardados nadam
+   de um lado pro outro. No meio fica o botão de RAÇÃO: alimenta todo
+   mundo, sobe o nível e cada peixe rende moeda com o tempo. */
+var aquaSwimmers=[],aquaOpen=false,aquaFeedT=0,aquaAcc=0,aquaSaveT=0,aquaCoinFloatT=0;
+function aquaInfoHTML(){
+  var n=aquaFishList().length,rate=aquaRate();
+  return "Peixes: <b>"+n+"/"+aquaCap()+"</b> • Rendendo <b>+"+rate+" 🪙/min</b><br>"+
+    "Você tem <b>"+S.coins+" 🪙</b> • Ração: <b>x"+S.racao+"</b>"+
+    (n>=aquaCap()?"<br>🫧 <b>Aquário cheio!</b> Compra um maior na Loja de Pesca":"");
 }
+function updateAquaUI(){
+  var aq=AQUARIUMS[S.aquarium];
+  $("aquaTank").setAttribute("data-tier",S.aquarium);
+  $("aquaTitle").textContent=aq.icon+" "+aq.name;
+  $("aquaSub").innerHTML=aquaInfoHTML();
+  var n=aquaFishList().length,cost=aquaFeedCost();
+  var btn=$("aquaFeed");
+  btn.innerHTML="🍚 RAÇÃO x"+S.racao+"<small>"+
+    (n===0?"sem peixe pra alimentar ainda"
+      :"alimentar os peixes (gasta "+cost+" ração) • sobe o nível!")+"</small>";
+  btn.disabled=n===0;
+  $("aquaEmpty").classList.toggle("hidden",S.bag.length>0);
+}
+function buildAquarium(){
+  var layer=$("aquaFishLayer");layer.innerHTML="";aquaSwimmers=[];
+  var tank=$("aquaTank"),W=tank.clientWidth||360,H=tank.clientHeight||520;
+  /* bolhinhas subindo */
+  for(var b=0;b<22;b++){
+    var bub=document.createElement("span");bub.className="aquaBubble";
+    var bs=5+Math.random()*13;
+    bub.style.width=bs+"px";bub.style.height=bs+"px";
+    bub.style.left=(3+Math.random()*94)+"%";
+    bub.style.animationDuration=(5+Math.random()*7)+"s";
+    bub.style.animationDelay=(-Math.random()*10)+"s";
+    layer.appendChild(bub);
+  }
+  /* tesouros guardados viram enfeite no fundo */
+  S.bag.filter(function(it){return it.isItem;}).forEach(function(it,i){
+    var d=document.createElement("div");d.className="aquaDecorItem";
+    d.textContent=it.icon||"🎁";d.title=it.name;
+    d.style.left=(14+((i*23)%72))+"%";
+    layer.appendChild(d);
+  });
+  aquaFishList().forEach(function(it,i){
+    var f=fishByName(it.name);
+    var depth=.62+((i*37)%40)/100; /* camadas: uns pertinho, uns no fundo */
+    var size=Math.round((64+it.rar*17+Math.min(46,(it.weight||0)*3))*depth);
+    var el=document.createElement("div");el.className="aquaFish";
+    el.style.zIndex=4+Math.round(depth*4);
+    el.style.opacity=(.72+depth*.28).toFixed(2);
+    el.innerHTML='<div class="aquaFlip">'+(f?fishArtSVG(f,size):"🐟")+
+      '<span class="aquaTag">Nv '+(it.level||1)+' • +'+aquaIncome(it)+' 🪙/min</span></div>';
+    layer.appendChild(el);
+    var sw={item:it,el:el,flip:el.firstChild,size:size,
+      x:20+Math.random()*Math.max(60,W-size-40),
+      y:70+Math.random()*Math.max(80,H*.55),
+      vx:(Math.random()<.5?-1:1)*(16+Math.random()*26)*depth,
+      phase:Math.random()*6.28,depth:depth};
+    el.addEventListener("click",function(){
+      audio();sfx("nibble");
+      toast("🐠 <b>"+it.name+"</b> • Nv "+(it.level||1)+" • "+fmtWeight(it.weight)+
+        " • rende <b>+"+aquaIncome(it)+" 🪙/min</b>"+
+        ((it.level||1)>=5?" • nível máximo 👑":" • alimenta com ração pra subir de nível 🍚"),3400);
+    });
+    aquaSwimmers.push(sw);
+  });
+  updateAquaUI();
+}
+function openAquarium(){
+  resetControls();aquaOpen=true;
+  $("aquaScreen").classList.add("show");
+  buildAquarium();
+  sfx("splash");
+  if(aquaOfflineGain>0){
+    toast("🐠 Enquanto tu tava fora, teu aquário rendeu <b>+"+aquaOfflineGain+" 🪙</b>!",4200);
+    aquaOfflineGain=0;
+  }
+}
+function closeAquarium(){
+  aquaOpen=false;
+  $("aquaScreen").classList.remove("show");
+  saveGame();refreshHUD();
+}
+function aquaFloat(x,y,txt){
+  var el=document.createElement("div");el.className="aquaFloat";
+  el.textContent=txt;el.style.left=x+"px";el.style.top=y+"px";
+  $("aquaTank").appendChild(el);
+  setTimeout(function(){el.remove();},1800);
+}
+function feedAquarium(){
+  audio();
+  var fish=aquaFishList();
+  if(!fish.length){toast("🐠 Sem peixe no aquário ainda! Pesca e guarda um peixe aqui 🎣",3000);return;}
+  if(fish.every(function(it){return (it.level||1)>=5;})){
+    toast("👑 Todos os peixes já estão no <b>nível 5</b>, o máximo! Eles tão rendendo o máximo de moeda 🪙",3600);return;
+  }
+  var cost=aquaFeedCost();
+  if(S.racao<cost){
+    toast("🍚 Sem ração! Compra na <b>Loja de Pesca</b>: pacote com "+RACAO.pack+" por só "+RACAO.price+" 🪙",3600);
+    sfx("click");return;
+  }
+  S.racao-=cost;aquaFeedT=2.4;
+  var ups=[];
+  fish.forEach(function(it){
+    if((it.level||1)>=5)return;
+    it.xp=(it.xp||0)+1;
+    var nl=aquaLevelOf(it.xp);
+    if(nl>(it.level||1)){it.level=nl;ups.push(it);}
+  });
+  /* ração caindo no meio e os peixes vindo comer */
+  var tank=$("aquaTank"),W=tank.clientWidth,H=tank.clientHeight;
+  for(var i=0;i<20;i++){
+    var pel=document.createElement("span");pel.className="aquaPellet";
+    pel.style.left=(W/2-70+Math.random()*140)+"px";
+    pel.style.top=(H*.2+Math.random()*30)+"px";
+    pel.style.animationDelay=(Math.random()*.5)+"s";
+    tank.appendChild(pel);
+    (function(el){setTimeout(function(){el.remove();},2600);})(pel);
+  }
+  aquaSwimmers.forEach(function(sw){
+    var tag=sw.el.querySelector(".aquaTag");
+    if(tag)tag.textContent="Nv "+(sw.item.level||1)+" • +"+aquaIncome(sw.item)+" 🪙/min";
+    if(ups.indexOf(sw.item)>=0)
+      aquaFloat(sw.x+sw.size/2,sw.y,"⭐ Nv "+sw.item.level+"!");
+    else if((sw.item.level||1)<5)
+      aquaFloat(sw.x+sw.size/2,sw.y,"🍚 +1");
+  });
+  sfx(ups.length?"catch":"splash");
+  if(ups.length)showBanner("⭐ PEIXE SUBIU DE NÍVEL!",
+    ups.map(function(it){return it.name+" virou Nv "+it.level;}).join(" • ")+
+    " — agora rende mais moeda! 🪙",3400);
+  else toast("🍚 Peixes alimentados! Agora rendendo <b>+"+aquaRate()+" 🪙/min</b> 🐠",3000);
+  updateAquaUI();refreshHUD();saveGame();
+}
+/* peixes nadando de um lado pro outro (só com o aquário aberto) */
+function updateAquarium(dt){
+  if(!aquaOpen)return;
+  var tank=$("aquaTank"),W=tank.clientWidth,H=tank.clientHeight;
+  if(aquaFeedT>0)aquaFeedT-=dt;
+  aquaSwimmers.forEach(function(sw){
+    if(aquaFeedT>0){
+      /* vem comer no meio, onde a ração caiu */
+      var tx=W/2-sw.size/2+Math.sin(sw.phase*3)*70,ty=H*.34+Math.cos(sw.phase*2)*36;
+      sw.vx+=(tx-sw.x)*dt*2.2;
+      sw.y+=(ty-sw.y)*Math.min(1,dt*2.4);
+      sw.vx=Math.max(-150,Math.min(150,sw.vx));
+    }
+    sw.x+=sw.vx*dt;
+    if(sw.x<4){sw.x=4;sw.vx=Math.abs(sw.vx);}
+    if(sw.x>W-sw.size-4){sw.x=W-sw.size-4;sw.vx=-Math.abs(sw.vx);}
+    if(aquaFeedT<=0){
+      /* velocidade de cruzeiro, virando de vez em quando */
+      var cruise=(16+sw.depth*24)*(sw.vx<0?-1:1);
+      sw.vx+=(cruise-sw.vx)*Math.min(1,dt*.8);
+      if(Math.random()<dt*.06)sw.vx=-sw.vx;
+      sw.y+=Math.sin(G.time*.9+sw.phase)*9*dt;
+      var minY=58,maxY=Math.max(minY+30,H*.8-sw.size*.55);
+      if(sw.y<minY)sw.y=minY;
+      if(sw.y>maxY)sw.y=maxY;
+    }
+    var bob=Math.sin(G.time*2.6+sw.phase)*4;
+    sw.el.style.transform="translate("+sw.x+"px,"+(sw.y+bob)+"px)";
+    /* arte do peixe olha pra esquerda; nadando pra direita, vira */
+    sw.flip.style.transform="scaleX("+(sw.vx>0?-1:1)+")";
+  });
+  /* moedinha subindo de um peixe de vez em quando */
+  aquaCoinFloatT-=dt;
+  if(aquaCoinFloatT<=0){
+    aquaCoinFloatT=2.6+Math.random()*2.4;
+    if(aquaSwimmers.length){
+      var sw=aquaSwimmers[Math.floor(Math.random()*aquaSwimmers.length)];
+      aquaFloat(sw.x+sw.size/2,sw.y,"+🪙");
+    }
+    updateAquaUI(); /* moedas e rendimento sempre fresquinhos */
+  }
+}
+/* o aquário rende moeda com o tempo, jogando ou no menu */
+function updateAquariumIncome(dt){
+  var rate=aquaRate();
+  S.aquaLast=Date.now();
+  if(rate<=0)return;
+  aquaAcc+=rate/60*dt;
+  var gained=0;
+  while(aquaAcc>=1){aquaAcc-=1;S.coins++;gained++;}
+  if(gained)$("coins").textContent=S.coins;
+  aquaSaveT-=dt;
+  if(aquaSaveT<=0){aquaSaveT=10;saveGame();}
+}
+
 function openSell(){
   renderSell();openModal("sellModal");sfx("click");
 }
 function renderSell(){
   var total=bagValue(),bonus=Math.round(total*1.1);
   $("sellSub").innerHTML="“Opa, pescador! Compro seu peixe fresquinho e pago <b>+10%</b> do valor!” — Zé<br>"+
-    "Você tem <b>"+S.coins+" 🪙</b> • Mochila: <b>"+S.bag.length+"</b> item(ns) = <b>"+bonus+" 🪙</b> aqui na peixaria.";
+    "Você tem <b>"+S.coins+" 🪙</b> • No aquário: <b>"+aquaFishList().length+"/"+aquaCap()+"</b> peixe(s) = <b>"+bonus+" 🪙</b> aqui. Peixe vendido para de render moeda!";
   $("sellList").innerHTML=S.bag.length
     ?S.bag.map(function(it,i){return bagRowHTML(it,i,"sell");}).join("")
-    :'<div class="emptyBox">🐟<br>Nenhum peixe na mochila pra vender.<br>Pesca e guarda os peixes, depois volta aqui!</div>';
+    :'<div class="emptyBox">🐟<br>Nenhum peixe no aquário pra vender.<br>Pesca e guarda os peixes no aquário, depois volta aqui!</div>';
   var all=$("btnSellAll");
   all.disabled=!S.bag.length;
   all.textContent=S.bag.length?("💰 VENDER TUDO POR "+bonus+" 🪙"):"💰 VENDER TUDO";
@@ -4021,7 +4414,7 @@ function renderSell(){
       var i=+el.getAttribute("data-sellone");
       var item=S.bag[i];if(!item)return;
       var price=Math.round(item.value*1.1);
-      S.bag.splice(i,1);S.coins+=price;
+      S.bag.splice(i,1);S.coins+=price;S.aquaLast=Date.now();
       sfx("coin");toast("🐟 Vendeu o "+item.name+" por +"+price+" 🪙");
       refreshHUD();saveGame();renderSell();
     });
@@ -4031,7 +4424,7 @@ function openBuy(){
   renderBuy();openModal("buyModal");sfx("click");
 }
 function renderBuy(){
-  $("buySub").innerHTML="“Vara boa, isca boa e ração na água = peixe grande!”<br>Você tem <b>"+S.coins+" 🪙</b> • Vara atual: <b>"+RODS[S.rod].name+"</b> • Isca: <b>"+BAITS[S.bait].name+"</b>"+(S.bait>0?" (x"+S.baitCount[S.bait]+")":"")+" • Ração: <b>x"+S.racao+"</b>";
+  $("buySub").innerHTML="“Vara boa, linha forte, isca boa e ração na água = peixe grande!”<br>Você tem <b>"+S.coins+" 🪙</b> • Vara: <b>"+RODS[S.rod].name+"</b> • Linha: <b>"+LINES[S.line].name+"</b> • Aquário: <b>"+AQUARIUMS[S.aquarium].name+" ("+aquaFishList().length+"/"+aquaCap()+")</b> • Isca: <b>"+BAITS[S.bait].name+"</b>"+(S.bait>0?" (x"+S.baitCount[S.bait]+")":"")+" • Ração: <b>x"+S.racao+"</b>";
   var html='<div style="font-weight:900;margin:4px 0 8px">🎣 VARAS</div>';
   RODS.forEach(function(rod,i){
     var owned=S.ownedRods[i],equipped=S.rod===i;
@@ -4058,6 +4451,27 @@ function renderBuy(){
       ?'<p>🪙 Faltam <b>'+(rod.price-S.coins)+' moedas</b> — vende peixe raro e junta!</p>':"";
     html+='<div class="row'+(equipped?" equipped":"")+(i===4?" goldenRow":"")+'"><span class="ic">'+rod.icon+'</span><span class="info"><h3>'+rod.name+'</h3><p>'+rod.desc+'</p>'+durHtml+faltaHtml+
       '</span><span style="display:flex;flex-direction:column;gap:6px;flex:none">'+btns+'</span></div>';
+  });
+  html+='<div style="font-weight:900;margin:16px 0 8px">🧵 LINHAS <span style="opacity:.7;font-size:12px">(mais forte = peixe grande não arrebenta!)</span></div>';
+  LINES.forEach(function(line,i){
+    var owned=S.ownedLines[i],equipped=S.line===i;
+    var btn;
+    if(!owned)btn='<button class="buyBtn" data-buyline="'+i+'" '+(S.coins<line.price?"disabled":"")+'>Comprar<br>'+line.price+' 🪙</button>';
+    else if(equipped)btn='<button class="buyBtn green" disabled>NO MOLINETE ✓</button>';
+    else btn='<button class="buyBtn" data-equipline="'+i+'">Usar essa</button>';
+    html+='<div class="row'+(equipped?" equipped":"")+'"><span class="ic">'+line.icon+'</span><span class="info"><h3>'+line.name+
+      ' <span style="opacity:.65;font-size:12px">aguenta '+line.kg+'</span></h3><p>'+line.desc+'</p></span>'+btn+'</div>';
+  });
+  html+='<div style="font-weight:900;margin:16px 0 8px">🐠 AQUÁRIOS <span style="opacity:.7;font-size:12px">(maior = mais peixe rendendo moeda!)</span></div>';
+  AQUARIUMS.forEach(function(aq,i){
+    var owned=S.ownedAquariums[i],equipped=S.aquarium===i;
+    var btn;
+    if(!owned)btn='<button class="buyBtn" data-buyaqua="'+i+'" '+(S.coins<aq.price?"disabled":"")+'>Comprar<br>'+aq.price+' 🪙</button>';
+    else if(equipped)btn='<button class="buyBtn green" disabled>USANDO ✓</button>';
+    else if(aquaFishList().length>aq.cap)btn='<button class="buyBtn" disabled>Peixe demais<br>'+aquaFishList().length+'/'+aq.cap+'</button>';
+    else btn='<button class="buyBtn" data-equipaqua="'+i+'">Usar esse</button>';
+    html+='<div class="row'+(equipped?" equipped":"")+(i===4?" goldenRow":"")+'"><span class="ic">'+aq.icon+'</span><span class="info"><h3>'+aq.name+
+      ' <span style="opacity:.65;font-size:12px">cabem '+aq.cap+' peixes</span></h3><p>'+aq.desc+'</p></span>'+btn+'</div>';
   });
   html+='<div style="font-weight:900;margin:16px 0 8px">🪱 ISCAS <span style="opacity:.7;font-size:12px">(toca na isca no topo da pesca pra trocar)</span></div>';
   BAITS.forEach(function(bait,i){
@@ -4103,6 +4517,46 @@ function renderBuy(){
       toast(i===0?"🎋 Comprou outra <b>Varinha de Bambu</b> novinha"+(cost?" por "+cost+" 🪙":" de graça 🆘")+"! Já tá na sua mão 🎣"
                  :"🔧 Consertou a <b>"+rod.name+"</b> por "+cost+" 🪙! Durabilidade cheia 🎣",3400);
       refreshHUD();saveGame();renderBuy();sendStateNow();
+    });
+  });
+  document.querySelectorAll("[data-buyline]").forEach(function(el){
+    el.addEventListener("click",function(){
+      var i=+el.getAttribute("data-buyline"),line=LINES[i];
+      if(S.coins<line.price||S.ownedLines[i])return;
+      S.coins-=line.price;S.ownedLines[i]=true;S.line=i;
+      refreshLineColor();sfx("buy");
+      toast(line.icon+" Comprou a <b>"+line.name+"</b> ("+line.kg+")! Já tá enrolada no molinete 🎣",3400);
+      refreshHUD();saveGame();renderBuy();
+    });
+  });
+  document.querySelectorAll("[data-equipline]").forEach(function(el){
+    el.addEventListener("click",function(){
+      var i=+el.getAttribute("data-equipline");
+      if(!S.ownedLines[i])return;
+      S.line=i;
+      refreshLineColor();sfx("click");
+      toast(LINES[S.line].icon+" Agora você tá com a <b>"+LINES[S.line].name+"</b> ("+LINES[S.line].kg+") 🎣");
+      refreshHUD();saveGame();renderBuy();
+    });
+  });
+  document.querySelectorAll("[data-buyaqua]").forEach(function(el){
+    el.addEventListener("click",function(){
+      var i=+el.getAttribute("data-buyaqua"),aq=AQUARIUMS[i];
+      if(S.coins<aq.price||S.ownedAquariums[i])return;
+      S.coins-=aq.price;S.ownedAquariums[i]=true;S.aquarium=i;S.aquaLast=Date.now();
+      sfx("buy");
+      if(i===4)showBanner("👑 AQUÁRIO DE LUXO!","O palácio dos peixes: cabem 60 nadando e rendendo moeda! 🐠🪙",4400);
+      else toast(aq.icon+" Comprou o <b>"+aq.name+"</b>! Agora cabem <b>"+aq.cap+" peixes</b> no aquário 🐠",3600);
+      refreshHUD();saveGame();renderBuy();
+    });
+  });
+  document.querySelectorAll("[data-equipaqua]").forEach(function(el){
+    el.addEventListener("click",function(){
+      var i=+el.getAttribute("data-equipaqua");
+      if(!S.ownedAquariums[i]||aquaFishList().length>AQUARIUMS[i].cap)return;
+      S.aquarium=i;sfx("click");
+      toast(AQUARIUMS[i].icon+" Agora você tá com o <b>"+AQUARIUMS[i].name+"</b> ("+AQUARIUMS[i].cap+" peixes) 🐠");
+      refreshHUD();saveGame();renderBuy();
     });
   });
   document.querySelectorAll("[data-buybait]").forEach(function(el){
@@ -4195,6 +4649,10 @@ function enterMap(role,myIndex,roster){
   toast((S.daily.claimed?"✅ Missão de hoje já feita! "
       :"🎯 <b>Missão de hoje:</b> pesca <b>"+MISSION_GOAL+" peixes</b> ("+Math.min(S.daily.caught,MISSION_GOAL)+"/"+MISSION_GOAL+") e ganha <b>"+MISSION_REWARD+" 🪙</b>! ")
     +(df?"☀️ Peixe do dia: <b>"+df.name+"</b> (só hoje!)":""),4600);
+  if(aquaOfflineGain>0){
+    toast("🐠 Enquanto tu tava fora, teu aquário rendeu <b>+"+aquaOfflineGain+" 🪙</b>! Toca em <b>🐠 Aquário</b> pra ver os peixes nadando",4600);
+    aquaOfflineGain=0;
+  }
   sendStateNow();
 }
 function updatePlayersPill(){
@@ -4203,11 +4661,11 @@ function updatePlayersPill(){
 }
 function backToMenu(){
   closeNet();clearNotices();
+  if(aquaOpen)closeAquarium();
   G.mode="menu";G.role="solo";G.myIndex=0;
   resetWeather(); /* menu sempre de dia, bonito */
   cam.mode="third";cam.blend=0;FISHING.state="off";P.act="idle";P.bob=null;
   bobberMesh.visible=false;lineMesh.visible=false;catchFishMesh.visible=false;
-  $("biteMark").style.display="none";
   showMeters(false,false);closeAllModals();
   $("catchCard").classList.remove("show");
   clearRemotes();
@@ -4466,7 +4924,7 @@ function handleNetMessage(msg,peer){
    Código curtinho da sala, canais de mensagem (MQTT + canal 443 ntfy)
    e plano B com código grandão pelo WhatsApp (WebRTC direto).
    Um cria a sala e manda o código, o amigo digita e entra — o jogo
-   começa sozinho. Até 4 no automático, 2 no plano B. Os dois na V12. */
+   começa sozinho. Até 4 no automático, 2 no plano B. Os dois na V13. */
 var NET_VER=2;
 var MQTT_BROKERS=[
   ['eclipse','wss://mqtt.eclipseprojects.io:443/mqtt'], /* porta 443: iPhone/operadora aceitam */
@@ -5023,7 +5481,7 @@ function createRoom(){
   },6000);
   netTimer(function(){
     if(NET.token!==token||G.mode==='playing'||connectedPeers().length)return;
-    setStatus('hostStatus','⏳ Ninguém entrou ainda. Confere se o amigo tá na V12, no mesmo link. Se não achar, usa o botão do WhatsApp aqui embaixo 👇');
+    setStatus('hostStatus','⏳ Ninguém entrou ainda. Confere se o amigo tá na V13, no mesmo link. Se não achar, usa o botão do WhatsApp aqui embaixo 👇');
   },25000);
   netEvery(function(){
     if(NET.token!==token)return;
@@ -5081,7 +5539,7 @@ function joinRoom(code){
   },8000);
   netTimer(function(){
     if(NET.token===token&&!guestPeer().connected)
-      setStatus('joinStatus','⏳ Ainda procurando a sala '+code+'. Se o código é esse mesmo, ele tá certo: confere se seu amigo tá com a sala aberta, na V12, mesmo link. Se não achar, usa o botão do WhatsApp aqui embaixo 👇');
+      setStatus('joinStatus','⏳ Ainda procurando a sala '+code+'. Se o código é esse mesmo, ele tá certo: confere se seu amigo tá com a sala aberta, na V13, mesmo link. Se não achar, usa o botão do WhatsApp aqui embaixo 👇');
   },20000);
 }
 
@@ -5335,14 +5793,16 @@ function setupUI(){
     m.addEventListener("pointerdown",function(e){if(e.target===m)closeAllModals();});
   });
   $("btnChallenge").addEventListener("click",function(){audio();startChallenge(false);});
-  $("btnBag").addEventListener("click",function(){audio();renderBag();openModal("bagModal");});
+  $("btnBag").addEventListener("click",function(){audio();openAquarium();});
+  $("aquaExit").addEventListener("click",function(){audio();closeAquarium();});
+  $("aquaFeed").addEventListener("click",function(){feedAquarium();});
   $("btnAlbum").addEventListener("click",function(){audio();renderAlbum();openModal("albumModal");});
   $("btnMenuBack").addEventListener("click",function(){audio();backToMenu();});
   $("btnSellAll").addEventListener("click",function(){
     if(!S.bag.length)return;
     var total=Math.round(bagValue()*1.1),n=S.bag.length;
-    S.bag=[];S.coins+=total;
-    sfx("coin");toast("💰 Vendeu "+n+" item(ns) por +"+total+" 🪙! Valeu, Zé! 🐟",3400);
+    S.bag=[];S.coins+=total;S.aquaLast=Date.now();
+    sfx("coin");toast("💰 Vendeu "+n+" item(ns) do aquário por +"+total+" 🪙! Valeu, Zé! 🐟",3400);
     refreshHUD();saveGame();renderSell();
   });
   $("catchKeep").addEventListener("click",function(){audio();finishCatch(true);});
@@ -5468,6 +5928,8 @@ function frame(now){
     G.racaoWasActive=false;G.racaoShownSec=-1;updateRacaoBtn();
     if(G.mode==="playing")toast("🍚 O efeito da ração acabou. Joga outra pra chamar os grandes! ✨",2600);
   }
+  updateAquariumIncome(dt); /* peixe no aquario rende moeda com o tempo */
+  updateAquarium(dt); /* peixes nadando dentro do aquario */
   updateWeather(dt); /* dia -> chuvinha -> noite, mudando enquanto pesca */
   updateChest(dt); /* bau escondido aparece de vez em quando */
   updateChallenge(); /* relogio do desafio com o amigo */

@@ -425,7 +425,7 @@
   <button id="exitFishBtn" class="hidden">🚶 Sair da pesca</button>
   <button id="racaoBtn" class="hidden">🍚 Jogar ração</button>
   <button id="actionBtn" class="hidden">🎣 PESCAR</button>
-  <div id="version">Versão V15.beta</div>
+  <div id="version">Versão V16.beta</div>
 
   <!-- MENU LIMPO: jogar / jogar com amigo / salvar / configuracao -->
   <div class="screen hidden" id="menuScreen">
@@ -467,7 +467,7 @@
       <h2 class="panelT">👥 MULTIPLAYER</h2>
       <p class="tagline">Jogue com seu amigo, cada um no seu celular!<br>
       <b>Um cria a sala</b> e manda o código curtinho. <b>O amigo digita o código</b> e entra — o jogo começa sozinho! ▶<br>
-      Os dois na <b>V15</b>, no mesmo link!<br>
+      Os dois na <b>V16</b>, no mesmo link!<br>
       📱 <b>iPhone e Android juntos funciona!</b> Abre o link no <b>Safari</b> (iPhone) ou <b>Chrome</b> (Android), não dentro do WhatsApp.</p>
       <div id="multiChoice">
         <button class="bigBtn" id="btnHost">🏠 CRIAR SALA</button>
@@ -3010,9 +3010,13 @@ function setRodColor(mesh,colorHex){
   });
 }
 /* vara em primeira pessoa (colada na câmera): UMA peça só, lisa e
-   brilhante, sem junta, trinca nem relevo. Ela ENVERGA numa curva
-   suave (a metade de cima) SÓ na hora que o peixe fisga; quando
-   começa a enrolar a linha, volta retinha ao normal. */
+   brilhante, sem junta nem relevo. Ela ENVERGA numa curva suave
+   (a metade de cima) na fisgada e toda vez que o peixe FAZ FORÇA
+   na briga; quando ele cansa, volta retinha ao normal e dá pra
+   puxar a linha tranquilo — assim até o peixe vir. Conforme a
+   durabilidade cai, ela vai ficando TRINCADINHA (textura fina de
+   trinca por cima da mesma vara lisa, sem relevo). Quebrou de vez,
+   a vara SOME da mão: só volta consertando/comprando outra. */
 var rodBlank=null,rodSpool=null,rodSparkle=null,rodGuides=[],rodTipCap=null;
 var rodWearStage=-1,rodWearRod=-1,rodCurveBend=-1;
 var ROD_LEN=2.9,ROD_Y0=-.2,ROD_SEG=44,ROD_RAD=16;
@@ -3037,9 +3041,9 @@ function updateRodCurve(bend){
     var th=rodTheta(s,bend);
     rodCenters[i]={y:cy,z:cz};rodThetas[i]=th;
     var r=rodRadius(s),ny=Math.sin(th),nz=Math.cos(th);
-    for(j=0;j<ROD_RAD;j++){
+    for(j=0;j<=ROD_RAD;j++){
       var a=j/ROD_RAD*Math.PI*2,ca=Math.cos(a),sa=Math.sin(a);
-      var k=i*ROD_RAD+j;
+      var k=i*(ROD_RAD+1)+j;
       pos.setXYZ(k,ca*r,cy+sa*ny*r,cz+sa*nz*r);
       nor.setXYZ(k,ca,sa*ny,sa*nz);
     }
@@ -3060,23 +3064,96 @@ function updateRodCurve(bend){
   if(rodViewTip)rodViewTip.position.set(0,tip.y+Math.cos(tth)*.015,tip.z-Math.sin(tth)*.015);
   if(rodSparkle)rodSparkle.position.set(0,tip.y,tip.z+.04);
 }
-function rodBlankMaterial(colorHex,gold){
-  return new THREE.MeshPhongMaterial({color:colorHex,shininess:gold?90:65,
+/* trincadinhas do desgaste: textura fininha desenhada por cima da
+   vara lisa (nada de relevo). Estágio 1 = poucas trincas, 2 = mais,
+   3 = bem trincada, quase quebrando. Fundo branco = a cor da vara
+   continua a mesma, só as linhas escuras aparecem. */
+var rodCrackTex={};
+function rodCrackTexture(stage){
+  if(!stage||stage<=0)return null;
+  if(stage>3)stage=3;
+  if(rodCrackTex[stage])return rodCrackTex[stage];
+  var tex=canvasTex(256,512,function(g,w,h){
+    g.fillStyle="#ffffff";g.fillRect(0,0,w,h);
+    var seed=9871+stage*1313;
+    function rnd(){seed=(seed*1103515245+12345)%2147483648;return seed/2147483648;}
+    /* manchinhas de desgaste (a vara vai ficando judiada) */
+    for(var m=0;m<stage*7;m++){
+      g.fillStyle="rgba(110,82,52,"+(.05+rnd()*.07)+")";
+      g.beginPath();
+      g.ellipse(rnd()*w,rnd()*h,8+rnd()*26,20+rnd()*60,rnd()*.6-.3,0,Math.PI*2);
+      g.fill();
+    }
+    function crack(x,y,len,drift,lw,alpha){
+      /* desenha 3x (x-w, x, x+w) pra trinca não cortar na emenda */
+      [-w,0,w].forEach(function(off){
+        var cx=x+off,cy=y,steps=6+Math.floor(rnd()*5);
+        g.strokeStyle="rgba(32,20,12,"+alpha+")";
+        g.lineWidth=lw;g.lineCap="round";g.lineJoin="round";
+        g.beginPath();g.moveTo(cx,cy);
+        for(var k=0;k<steps;k++){
+          cx+=(rnd()-.5)*14+drift;cy+=len/steps*(0.7+rnd()*.6);
+          g.lineTo(cx,cy);
+        }
+        g.stroke();
+        /* ramificaçãozinha saindo do meio da trinca */
+        if(rnd()<.75){
+          var bx=x+off+(rnd()-.5)*10,by=y+len*(.3+rnd()*.4);
+          g.lineWidth=Math.max(.8,lw*.6);
+          g.beginPath();g.moveTo(bx,by);
+          g.lineTo(bx+(rnd()<.5?-1:1)*(10+rnd()*22),by+14+rnd()*30);
+          g.stroke();
+        }
+      });
+    }
+    /* trincas ao longo da vara (a maioria na metade de cima, que enverga) */
+    var n=[0,6,13,24][stage];
+    for(var i=0;i<n;i++){
+      var y=h*(.08+rnd()*.62);
+      crack(rnd()*w,y,44+rnd()*(50+stage*46),(rnd()-.5)*3,
+            stage>=3?2.3:1.7,.55+rnd()*.4);
+    }
+    /* trincas em volta (anéis quebradiços) */
+    for(var r2=0;r2<stage*2;r2++){
+      var ry=h*(.15+rnd()*.7),rx=rnd()*w,rw=34+rnd()*80;
+      [-w,0,w].forEach(function(off){
+        g.strokeStyle="rgba(32,20,12,"+(.5+rnd()*.35)+")";
+        g.lineWidth=stage>=3?2:1.5;g.lineCap="round";
+        g.beginPath();g.moveTo(rx+off,ry);
+        for(var k=1;k<=5;k++)g.lineTo(rx+off+rw*k/5,ry+(rnd()-.5)*7);
+        g.stroke();
+      });
+    }
+  });
+  tex.wrapS=THREE.RepeatWrapping;
+  rodCrackTex[stage]=tex;
+  return tex;
+}
+function rodBlankMaterial(colorHex,gold,stage){
+  return new THREE.MeshPhongMaterial({color:colorHex,
+    map:rodCrackTexture(stage||0),
+    shininess:gold?90:(stage>=3?42:65),
     specular:gold?0xffe9a8:0xa8c8d8,
     emissive:gold?0x8a5a00:0x000000,emissiveIntensity:gold?.45:0});
 }
 function buildRodView(){
   rodView=new THREE.Group();
-  var rodColor=RODS[S.rod].color;
+  var rodColor=RODS[S.rod].color,i,j;
   /* blank único: tubo liso que curva por dentro (updateRodCurve) */
   var geo=new THREE.BufferGeometry();
-  var vcount=(ROD_SEG+1)*ROD_RAD;
+  var vcount=(ROD_SEG+1)*(ROD_RAD+1);
   geo.setAttribute("position",new THREE.BufferAttribute(new Float32Array(vcount*3),3));
   geo.setAttribute("normal",new THREE.BufferAttribute(new Float32Array(vcount*3),3));
-  var idx=[],i,j;
+  /* UV pra textura das trincadinhas: u em volta, v ao longo da vara */
+  var uv=new Float32Array(vcount*2);
+  for(i=0;i<=ROD_SEG;i++)for(j=0;j<=ROD_RAD;j++){
+    var kk=i*(ROD_RAD+1)+j;uv[kk*2]=j/ROD_RAD;uv[kk*2+1]=i/ROD_SEG;
+  }
+  geo.setAttribute("uv",new THREE.BufferAttribute(uv,2));
+  var idx=[];
   for(i=0;i<ROD_SEG;i++)for(j=0;j<ROD_RAD;j++){
-    var a=i*ROD_RAD+j,b=i*ROD_RAD+(j+1)%ROD_RAD,
-        c=(i+1)*ROD_RAD+j,d=(i+1)*ROD_RAD+(j+1)%ROD_RAD;
+    var a=i*(ROD_RAD+1)+j,b=a+1,
+        c=(i+1)*(ROD_RAD+1)+j,d=c+1;
     idx.push(a,c,b,b,c,d);
   }
   geo.setIndex(idx);
@@ -3122,9 +3199,11 @@ function buildRodView(){
   rodCurveBend=-1;updateRodCurve(0); /* nasce retinha e lisa */
   refreshRodWear(true);
 }
-/* desgaste só na cor, bem de leve: nada de trinca/farpa em relevo e
-   nada de metade pendurada — a vara fica lisinha e reta sempre, o
-   aviso de quebrada é o botão/HUD */
+/* desgaste aparece na vara: cor desbotando de leve e TRINCADINHA
+   conforme a durabilidade cai (textura fina, sem relevo — a mesma
+   vara lisa e brilhante). QUEBROU: a vara some da mão do cara, na
+   primeira e na terceira pessoa; só volta consertando na loja,
+   comprando outra ou equipando uma vara boa. */
 function refreshRodWear(force){
   if(!rodView)return;
   var pct=rodDurPct(),broken=rodBroken();
@@ -3133,14 +3212,21 @@ function refreshRodWear(force){
   rodWearStage=stage;rodWearRod=S.rod;
   var base=new THREE.Color(RODS[S.rod].color);
   var worn=base.clone().lerp(new THREE.Color(0x6b5a44),(1-pct/100)*.28);
-  if(broken)worn.lerp(new THREE.Color(0x777777),.45);
   var gold=S.rod===4&&!broken;
-  var m=rodBlankMaterial(gold?0xf2c230:worn.getHex(),gold);
+  var m=rodBlankMaterial(gold?0xf2c230:worn.getHex(),gold,stage);
   if(rodBlank)rodBlank.material=m;
   if(rodTipCap)rodTipCap.material=m;
   if(rodSparkle)rodSparkle.visible=gold;
-  if(playerMesh&&playerMesh.userData.rodMesh)
-    playerMesh.userData.rodMesh.material=mat(broken?0x777777:worn.getHex());
+  if(playerMesh&&playerMesh.userData.rod){
+    /* quebrada = mão vazia (o braço volta a balançar normal) */
+    playerMesh.userData.rod.visible=!broken;
+    playerMesh.userData.noRod=broken;
+    if(playerMesh.userData.rodMesh){
+      var pm=mat(worn.getHex()),ct=rodCrackTexture(stage);
+      if(ct)pm.map=ct;
+      playerMesh.userData.rodMesh.material=pm;
+    }
+  }
 }
 /* cor da linha equipada: na agua e enrolada no molinete */
 function refreshLineColor(){
@@ -3410,7 +3496,9 @@ function animateCharacter(mesh,phase,moving,act,t){
        vara apoiada no ombro e ponta virada pra tras, nas costas.
        O braco direito quase nao balanca (ta segurando a vara);
        so um balancinho leve junto com o passo. */
-    u.armR.rotation.x=-1.12+Math.sin(phase)*.05*moving+Math.sin(t*1.8)*.015;
+    u.armR.rotation.x=u.noRod
+      ?sw*.8 /* vara quebrada sumiu da mão: braço balança normal */
+      :-1.12+Math.sin(phase)*.05*moving+Math.sin(t*1.8)*.015;
     u.rod.rotation.x=.14+Math.sin(phase)*.045*moving+Math.sin(t*1.8)*.02;
     /* inclinadinha pra fora do ombro, pra ponta aparecer nas costas
        mesmo com a camera atras dele */
@@ -3491,16 +3579,27 @@ function updateCamera(dt){
   camera.position.lerpVectors(thirdPos,firstPos,b);
   var look=new THREE.Vector3().lerpVectors(thirdLook,firstLook,b);
   camera.lookAt(look);
-  rodView.visible=b>.3;          /* so a vara na tela */
+  /* só a vara na tela — quebrada, some da mão (se quebrar bem na hora
+     de pegar, ela some depois do pulo/carta do peixe) */
+  rodView.visible=b>.3&&(!rodBroken()||FISHING.state==="jump"||FISHING.state==="caught");
   playerMesh.visible=b<.3;       /* corpo nunca fica na frente */
-  /* vara em primeira pessoa: ENVERGA em curva lisa SÓ na fisgada
-     (bite) — é a envergada que avisa, sem sinalzinho. Começou a
-     enrolar a linha (reeling), ela volta retinha ao normal e fica
-     assim a briga toda. Esperando e lançando também fica normal. */
+  /* vara em primeira pessoa: ENVERGA em curva lisa na fisgada
+     (bite) — é a envergada que avisa, sem sinalzinho — e na briga
+     ela é interligada com a força do peixe: peixe FAZENDO FORÇA
+     (pulling, difícil de vir) = vara entortada; peixe cansou
+     (parou de puxar) = vara volta ao normal e dá pra enrolar a
+     linha tranquilo. Vai e volta assim até o peixe vir. */
   if(rodView.visible){
     var t=G.time,st=FISHING.state,bendTarget=0,bendRate=9;
     if(st==="bite"){bendTarget=.94+Math.sin(t*7)*.04;bendRate=12;}
-    if(rodBroken())bendTarget=0;
+    else if(st==="reeling"&&FISHING.pulling){
+      /* quanto mais forte o peixe e mais tensa a linha, mais entorta */
+      var fstr=FISHING.isItem?1.2:(FISHING.fish?FISHING.fish.str:3);
+      bendTarget=Math.min(.98,.6+Math.min(.26,fstr*.032)+
+        (FISHING.tension||0)/100*.14)+Math.sin(t*7)*.03;
+      bendRate=8;
+    }
+    else if(st==="reeling")bendRate=5.5; /* cansou: volta ao normal suave */
     FISHING.rodBend=(FISHING.rodBend||0)+(bendTarget-(FISHING.rodBend||0))*Math.min(1,dt*bendRate);
     if(bendTarget===0&&FISHING.rodBend<.01)FISHING.rodBend=0; /* voltou ao normal */
     var bend=Math.max(0,Math.min(1.05,FISHING.rodBend));
@@ -3553,7 +3652,7 @@ function enterFishing(){
   updateRacaoBtn();
   setFishAction(fishActionLabel(),"");
   hint(""); /* tela limpa pescando: sem letras no meio */
-  refreshRodWear(true); /* cor da vara do jeito que ela ta */
+  refreshRodWear(true); /* vara do jeito que ela tá: trincada ou fora da mão */
   refreshHUD();
   sfx("click");
 }
@@ -3767,6 +3866,8 @@ function escapeFish(reason){
   }
   /* o motivo do escape vem primeiro; os avisos da fila vem depois dele */
   if(reason==="rod"){
+    /* quebrou: a vara some da mão na hora (primeira e terceira pessoa) */
+    FISHING.rodBend=0;updateRodCurve(0);refreshRodWear(true);
     sfx("snap");noiseSfx(.3,.25,900);
     toast("💥 A <b>"+RODS[S.rod].name+"</b> QUEBROU na briga! "+
       (S.rod===0?"Compra outra bem baratinha na <b>Loja de Pesca</b>: só "+RODS[0].price+" 🪙 🎋"
@@ -4040,7 +4141,7 @@ function updateFishing(dt){
       (FISHING.pulling?1.45:1)*(FISHING.holding?1:.35)*
       (FISHING.tension>=99?2.2:1);
     S.rodDur[S.rod]=Math.max(0,S.rodDur[S.rod]-wearRate*dt);
-    refreshRodWear(); /* cor desbotando conforme desgasta */
+    refreshRodWear(); /* vai trincando conforme desgasta na briga */
     FISHING.wearSaveT=(FISHING.wearSaveT||0)-dt;
     if(FISHING.wearSaveT<=0){FISHING.wearSaveT=3;saveGame();}
     /* barrinha do lado da vara: verdinha ganhando, vermelha quase quebrando */
@@ -4997,7 +5098,7 @@ function handleNetMessage(msg,peer){
    Código curtinho da sala, canais de mensagem (MQTT + canal 443 ntfy)
    e plano B com código grandão pelo WhatsApp (WebRTC direto).
    Um cria a sala e manda o código, o amigo digita e entra — o jogo
-   começa sozinho. Até 4 no automático, 2 no plano B. Os dois na V15. */
+   começa sozinho. Até 4 no automático, 2 no plano B. Os dois na V16. */
 var NET_VER=2;
 var MQTT_BROKERS=[
   ['eclipse','wss://mqtt.eclipseprojects.io:443/mqtt'], /* porta 443: iPhone/operadora aceitam */
@@ -5554,7 +5655,7 @@ function createRoom(){
   },6000);
   netTimer(function(){
     if(NET.token!==token||G.mode==='playing'||connectedPeers().length)return;
-    setStatus('hostStatus','⏳ Ninguém entrou ainda. Confere se o amigo tá na V15, no mesmo link. Se não achar, usa o botão do WhatsApp aqui embaixo 👇');
+    setStatus('hostStatus','⏳ Ninguém entrou ainda. Confere se o amigo tá na V16, no mesmo link. Se não achar, usa o botão do WhatsApp aqui embaixo 👇');
   },25000);
   netEvery(function(){
     if(NET.token!==token)return;
@@ -5612,7 +5713,7 @@ function joinRoom(code){
   },8000);
   netTimer(function(){
     if(NET.token===token&&!guestPeer().connected)
-      setStatus('joinStatus','⏳ Ainda procurando a sala '+code+'. Se o código é esse mesmo, ele tá certo: confere se seu amigo tá com a sala aberta, na V15, mesmo link. Se não achar, usa o botão do WhatsApp aqui embaixo 👇');
+      setStatus('joinStatus','⏳ Ainda procurando a sala '+code+'. Se o código é esse mesmo, ele tá certo: confere se seu amigo tá com a sala aberta, na V16, mesmo link. Se não achar, usa o botão do WhatsApp aqui embaixo 👇');
   },20000);
 }
 

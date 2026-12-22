@@ -25,6 +25,18 @@
   #placePill { flex-direction:column; align-items:flex-start; gap:1px; border-radius:16px; padding:7px 14px; }
   #placeName { font-size:15px; line-height:1.1; }
   #placeSub { font-size:11px; font-weight:600; opacity:.85; }
+  /* reloginho pequenininho no canto direito, no alto: hora do jogo
+     (manha/tarde/noite) andando junto com o clima */
+  #clockPill { border-radius:16px; padding:5px 10px 5px 7px; gap:6px; }
+  #clockFace { width:26px; height:26px; flex:none; display:block; }
+  #clockFace .rim { fill:rgba(255,255,255,.92); stroke:rgba(6,38,46,.85); stroke-width:1.6; }
+  #clockFace .tick { stroke:rgba(6,38,46,.45); stroke-width:1.1; stroke-linecap:round; }
+  #clockFace .handH { stroke:#06262e; stroke-width:2.2; stroke-linecap:round; }
+  #clockFace .handM { stroke:#f07d12; stroke-width:1.6; stroke-linecap:round; }
+  #clockFace .pin { fill:#06262e; }
+  #clockText { display:flex; flex-direction:column; align-items:flex-start; gap:0; line-height:1.08; }
+  #clockTime { font-size:14px; font-weight:900; font-variant-numeric:tabular-nums; letter-spacing:.02em; }
+  #clockPeriod { font-size:10px; font-weight:800; color:#ffd34d; white-space:nowrap; }
   #menuBtns { position:absolute; top:calc(78px + env(safe-area-inset-top,0px)); right:12px; display:flex; flex-direction:column; gap:8px; z-index:5; }
   .menuBtn { min-width:54px; min-height:54px; border-radius:16px; border:1px solid rgba(255,255,255,.25);
              background:rgba(6,38,46,.66); color:#fff; font-size:10.5px; font-weight:700; cursor:pointer;
@@ -216,10 +228,16 @@
   .catchBtns button:active { transform:scale(.97); }
 
   @media (max-width:520px){
-    .pill{padding:5px 9px;font-size:13px;}
-    #placeName{font-size:14px;}
-    #placeSub{max-width:172px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-    #hud{gap:6px;padding-left:8px;padding-right:8px;}
+    .pill{padding:5px 7px;font-size:13px;}
+    #placePill{max-width:156px;min-width:0;padding:6px 10px;}
+    #placeName{font-size:13.5px;max-width:136px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    #placeSub{max-width:136px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    #hud{gap:4px;padding-left:8px;padding-right:8px;}
+    #clockPill{padding:4px 7px 4px 5px;gap:5px;}
+    #clockFace{width:22px;height:22px;}
+    #clockTime{font-size:12px;}
+    #clockPeriod{font-size:9.5px;}
+    #trophyPill small,#levelPill small{display:none;}
   }
   /* intro Zomaze */
   #intro { position:absolute; inset:0; z-index:40; background:#04120a; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; transition:opacity .5s; }
@@ -242,12 +260,29 @@
     <div class="pill" id="placePill">
       <span id="placeName">🏞️ Lagoa do Campo</span>
       <span id="placeSub">Beira da água: pescar</span>
+      <span id="weatherLine" style="font-size:11.5px;font-weight:800;color:#ffd34d">☀️ Dia</span>
     </div>
     <div class="spacer"></div>
     <div class="pill hidden" id="playersPill">👥 <span id="playersCount">1</span></div>
     <div class="pill hidden" id="trophyPill" title="Selo de Melhor Pescador">🏆 <small>Melhor Pescador</small></div>
     <div class="pill">🪙 <span id="coins">0</span></div>
-    <div class="pill">⭐ <small>Nv.</small> <span id="level">1</span></div>
+    <div class="pill" id="levelPill">⭐ <small>Nv.</small> <span id="level">1</span></div>
+    <div class="pill" id="clockPill" title="Hora do jogo" aria-label="Hora do jogo">
+      <svg id="clockFace" viewBox="0 0 24 24" aria-hidden="true">
+        <circle class="rim" cx="12" cy="12" r="10.2"></circle>
+        <line class="tick" x1="12" y1="3.4" x2="12" y2="5"></line>
+        <line class="tick" x1="20.6" y1="12" x2="19" y2="12"></line>
+        <line class="tick" x1="12" y1="20.6" x2="12" y2="19"></line>
+        <line class="tick" x1="3.4" y1="12" x2="5" y2="12"></line>
+        <line class="handH" id="clockHourHand" x1="12" y1="12" x2="12" y2="7.4"></line>
+        <line class="handM" id="clockMinHand" x1="12" y1="12" x2="12" y2="4.8"></line>
+        <circle class="pin" cx="12" cy="12" r="1.25"></circle>
+      </svg>
+      <span id="clockText">
+        <span id="clockTime">07:00</span>
+        <span id="clockPeriod">☀️ Manhã</span>
+      </span>
+    </div>
   </div>
 
   <div id="menuBtns" class="hidden">
@@ -272,7 +307,7 @@
   <button id="exitFishBtn" class="hidden">🚶 Sair da pesca</button>
   <button id="racaoBtn" class="hidden">🍚 Jogar ração</button>
   <button id="actionBtn" class="hidden">🎣 PESCAR</button>
-  <div id="version">Versão V7.beta</div>
+  <div id="version">Versão V9.beta</div>
 
   <!-- MENU -->
   <div class="screen hidden" id="menuScreen">
@@ -281,10 +316,13 @@
       <p class="tagline">Um campinho, um <b>lagão</b> no meio e duas lojinhas.<br>
       Anda até a beira da água, pesca em <b>primeira pessoa</b> só com a vara na tela,
       guarda ou vende os peixes e compra vara e isca melhores.<br>
-      Tem <b>29 bichos</b> pra pescar — até <b>tubarão</b>, <b>jacaré verdinho</b> e o
-      <b>Peixe Arco-Íris lendário</b>! 🌈 Compra <b>ração</b> na loja e joga na água pra chamar
-      peixe <b>raro e lendário</b>! 🍚 As varas têm <b>durabilidade</b>: a de <b>bambu</b> é
-      bem baratinha, mas <b>trinca e quebra</b> com peixe grande! 🎋 Dá pra jogar <b>com seu amigo</b>! 👥</p>
+      Tem <b>39 bichos</b> pra pescar — até <b>tubarão</b>, <b>jacaré verdinho</b> e o
+      <b>Peixe Arco-Íris lendário</b>! 🌈 O <b>clima muda</b> enquanto tu pesca:
+      <b>dia ☀️, chuvinha 🌧️ e noite 🌙</b>, com um <b>reloginho no canto de cima</b> 🕐 mostrando a hora — e de noite entram os <b>peixes feios do
+      fundão do oceano</b>, até o <b>Peixe do Demônio</b>! 👹 Compra <b>ração</b> na loja e
+      joga na água pra chamar peixe <b>raro e lendário</b>! 🍚 As varas têm
+      <b>durabilidade</b>: a de <b>bambu</b> é bem baratinha, mas <b>trinca e quebra</b>
+      com peixe grande! 🎋 Dá pra jogar <b>com seu amigo</b>! 👥</p>
       <button class="bigBtn" id="btnSolo">▶ JOGAR SOZINHO</button>
       <button class="bigBtn multi" id="btnMulti">👥 MULTIPLAYER (ATÉ 4)<small>mesmo sistema do A Invasão: código curtinho da sala</small></button>
       <p class="tagline" style="margin:14px 0 0;font-size:13px;opacity:.8">🕹️ Joystick pra andar • arrasta a tela pra girar a câmera<br>No PC: WASD + mouse • E pra interagir • Espaço pra pescar</p>
@@ -297,7 +335,7 @@
       <h2 class="panelT">👥 MULTIPLAYER</h2>
       <p class="tagline">Jogue com seu amigo, cada um no seu celular!<br>
       <b>Um cria a sala</b> e manda o código curtinho. <b>O amigo digita o código</b> e entra — o jogo começa sozinho! ▶<br>
-      Os dois na <b>V7</b>, no mesmo link!<br>
+      Os dois na <b>V9</b>, no mesmo link!<br>
       📱 <b>iPhone e Android juntos funciona!</b> Abre o link no <b>Safari</b> (iPhone) ou <b>Chrome</b> (Android), não dentro do WhatsApp.</p>
       <div id="multiChoice">
         <button class="bigBtn" id="btnHost">🏠 CRIAR SALA</button>
@@ -427,9 +465,9 @@ var RARITY=[
 /* bichos do lagão: nome, raridade, peso kg, valor, força, cores.
    Raro pra cima = cor BRILHANTE (glow) e briga bem mais difícil.
    type: fish | shark | gator | rainbow.  wgt = chance dentro da raridade. */
-function F(n,r,w0,w1,v,s,c,c2,type,wgt){
+function F(n,r,w0,w1,v,s,c,c2,type,wgt,night){
   return{name:n,rar:r,w0:w0,w1:w1,val:v,str:s,c:c,c2:c2,
-         type:type||"fish",wgt:wgt||1,glow:r>=1};
+         type:type||"fish",wgt:wgt||1,glow:r>=1||!!night,night:!!night};
 }
 var FISH=[
   /* ---- COMUM (8) ---- */
@@ -464,7 +502,18 @@ var FISH=[
   F("Pirarucu Vermelho",3,8,60,760,8.8,"#ff5e4d","#a81e1e","fish",.55),
   F("Jacaré",3,6,45,900,9,"#3e9c4a","#1e5c2e","gator",.55),
   F("Tubarão do Lago",3,10,80,1150,9.4,"#9fc6d8","#f4f8ff","shark",.5),
-  F("Peixe Arco-Íris",3,1,9,1500,7.6,"#ff5e8a","#2ec4ff","rainbow",.45)
+  F("Peixe Arco-Íris",3,1,9,1500,7.6,"#ff5e8a","#2ec4ff","rainbow",.45),
+  /* ---- SÓ DE NOITE 🌙: os peixes feios do fundão do oceano ---- */
+  F("Peixe-Lanterna",0,.05,.4,22,1.8,"#2a4a7a","#7dfcff","lantern",1,true),
+  F("Peixe-Machadinha",0,.08,.5,26,2,"#c8d8e2","#5a7a8e","hatchet",1,true),
+  F("Peixe-Bolha",1,.4,2.5,85,3.2,"#f2a7b8","#d87a92","blob",.9,true),
+  F("Peixe-Morcego",1,.3,1.8,95,3.8,"#c9a37a","#e8322a","batfish",.9,true),
+  F("Peixe-Olho-de-Barril",1,.3,1.6,110,3.6,"#3a5a4a","#7dff9a","barrel",.85,true),
+  F("Peixe-Víbora",2,.4,2.2,300,6.8,"#2a3444","#8fb8cc","viper",.8,true),
+  F("Enguia-Pelicano",2,.8,4,340,7,"#4a3a5e","#c77dff","pelican",.75,true),
+  F("Peixe-Dragão Negro",2,.5,2.8,390,7.5,"#14181f","#ff5e4d","dragon",.7,true),
+  F("Tubarão-Duende",3,6,45,1100,9,"#d8a7a0","#f4e8e2","goblin",.5,true),
+  F("Peixe do Demônio",3,3,25,1400,9.2,"#1c2438","#7dfcff","demon",.5,true)
 ];
 var ITEMS=[
   {name:"Bota Velha",icon:"🥾",val:2,rar:0,w:30},
@@ -565,10 +614,205 @@ var FISHING={state:"off",power:0,powerDir:1,castT:0,from:null,to:null,dist:0,
   waitT:0,biteAt:0,nibbleAt:0,biteT:0,fish:null,isItem:false,tension:0,progress:0,
   dangerT:0,pullT:0,pulling:false,holding:false,pending:null,faceYaw:0,centerYaw:0,lookPitch:0,spot:null,baitUsed:0,castId:0};
 
+/* ================= CLIMA: DIA -> CHUVINHA -> NOITE =================
+   O tempo muda sozinho enquanto pesca. Tudo LEVE pra não travar em
+   celular fraco: nenhuma luz nova pesada — só cor do céu/névoa e
+   intensidade das luzes que já existem, mudando devagar. A chuva é
+   um único Points (650 gotinhas, 1 desenho só) e a noite usa
+   estrelas/lua/vaga-lumes também em Points. De noite entram os
+   peixes feios do fundão do oceano (night:true no FISH). */
+/* h0->h1: hora do reloginho em cada fase (dia 7h-15h, chuvinha
+   15h-18h30, noite 18h30-7h da manha seguinte) */
+var WX_PHASES=[
+  {id:"dia",  icon:"☀️",label:"Dia",  dur:60,h0:7,   h1:15,  bg:0x8ec9e8,fogNear:55,fogFar:120,
+   hemi:.95,hemiSky:0xeaf6ff,hemiGnd:0x4a7a3a,sun:1.9,sunCol:0xfff2d8,amb:.25,
+   cloud:0xffffff,cloudOp:.92,water:0xffffff,rainbow:.62,sunBall:1,stars:0,moon:0,lamp:0,rain:0,night:0},
+  {id:"chuva",icon:"🌧️",label:"Chuva",dur:55,h0:15,  h1:18.5,bg:0x7e9aab,fogNear:38,fogFar:95,
+   hemi:.6,hemiSky:0xcfe0ea,hemiGnd:0x3d5c34,sun:.5,sunCol:0xdfe8ee,amb:.2,
+   cloud:0x87939e,cloudOp:.96,water:0xaec6d2,rainbow:0,sunBall:.12,stars:0,moon:0,lamp:.45,rain:1,night:0},
+  {id:"noite",icon:"🌙",label:"Noite",dur:90,h0:18.5,h1:31,  bg:0x0a1830,fogNear:42,fogFar:110,
+   hemi:.34,hemiSky:0x8fb4e8,hemiGnd:0x1c3020,sun:.55,sunCol:0xaac8ff,amb:.13,
+   cloud:0x2c3a52,cloudOp:.85,water:0x54748f,rainbow:0,sunBall:0,stars:1,moon:1,lamp:1,rain:0,night:1}
+];
+var WEATHER={phase:0,t:0,night:0,rain:0,lastHostWx:0,cur:null,rainGain:null,rainGainVal:-1};
+function wxCurInit(){
+  var p=WX_PHASES[0],cur={};
+  ["fogNear","fogFar","hemi","sun","amb","cloudOp","rainbow","sunBall",
+   "stars","moon","lamp","rain","night"].forEach(function(k){cur[k]=p[k];});
+  ["bg","hemiSky","hemiGnd","sunCol","cloud","water"].forEach(function(k){
+    cur[k+"C"]=new THREE.Color(p[k]);
+  });
+  WEATHER.cur=cur;WEATHER.night=0;WEATHER.rain=0;
+}
+function wxPhase(){return WX_PHASES[WEATHER.phase];}
+/* reloginho do canto direito de cima: mostra a hora do jogo andando
+   com o clima, pra saber se ta pescando de manha, de tarde ou de noite.
+   No multiplayer o amigo recebe fase+tempo do anfitriao, entao o
+   reloginho dele marca a mesma hora. So mexe na tela quando o minuto
+   muda (leve, nao pesa no celular). */
+var clockShown="";
+function updateClock(){
+  var p=wxPhase();
+  var frac=Math.max(0,Math.min(1,WEATHER.t/p.dur));
+  var mins=Math.floor(((p.h0+(p.h1-p.h0)*frac)%24)*60)%1440;
+  var key=p.id+":"+mins;
+  if(key===clockShown)return;
+  clockShown=key;
+  var hh=Math.floor(mins/60),mm=mins%60;
+  var timeEl=$("clockTime"),perEl=$("clockPeriod");
+  if(!timeEl||!perEl)return;
+  timeEl.textContent=(hh<10?"0":"")+hh+":"+(mm<10?"0":"")+mm;
+  var period=hh>=5&&hh<12?"Manhã":hh>=12&&hh<18?"Tarde":hh>=18?"Noite":"Madrugada";
+  perEl.textContent=p.icon+" "+period;
+  var hourHand=$("clockHourHand"),minHand=$("clockMinHand");
+  if(hourHand)hourHand.setAttribute("transform",
+    "rotate("+(((hh%12)+mm/60)*30).toFixed(1)+" 12 12)");
+  if(minHand)minHand.setAttribute("transform",
+    "rotate("+(mm*6)+" 12 12)");
+}
+function setWeatherPhase(i,announce){
+  WEATHER.phase=((i%WX_PHASES.length)+WX_PHASES.length)%WX_PHASES.length;
+  WEATHER.t=0;
+  var p=wxPhase(),pill=$("weatherLine");
+  if(pill)pill.textContent=p.icon+" "+p.label;
+  if(announce&&G.mode==="playing"){
+    if(p.id==="chuva")toast("🌧️ Começou uma <b>chuvinha tranquila</b>... na chuva o peixe belisca mais rápido! 🎣",3800);
+    else if(p.id==="noite")toast("🌙 <b>Caiu a noite!</b> Os peixes feios do <b>fundão do oceano</b> acordaram... até o <b>Peixe do Demônio</b>! 👹",4600);
+    else toast("☀️ <b>Amanheceu!</b> O sol voltou pro lagão 🌈",3400);
+  }
+}
+function resetWeather(){
+  setWeatherPhase(0,false);
+  wxCurInit(); /* volta pro dia na hora, sem transição estranha */
+}
+function updateWeather(dt){
+  if(!WEATHER.cur||!scene)return;
+  /* o relógio do clima anda enquanto joga; no multiplayer quem manda
+     é o anfitrião (o amigo recebe a fase na mensagem de estado) */
+  var guestDriven=(G.role==="guest"&&Date.now()-WEATHER.lastHostWx<6000);
+  if(G.mode==="playing"&&!guestDriven){
+    WEATHER.t+=dt;
+    if(WEATHER.t>=wxPhase().dur)setWeatherPhase(WEATHER.phase+1,true);
+  }
+  updateClock(); /* reloginho de cima marcando a hora do clima */
+  var p=wxPhase(),cur=WEATHER.cur,k=Math.min(1,dt*.5); /* transição suave ~5s */
+  ["fogNear","fogFar","hemi","sun","amb","cloudOp","rainbow","sunBall",
+   "stars","moon","lamp","rain","night"].forEach(function(key){
+    cur[key]+=(p[key]-cur[key])*k;
+  });
+  var tmpC=updateWeather._tmp||(updateWeather._tmp=new THREE.Color());
+  ["bg","hemiSky","hemiGnd","sunCol","cloud","water"].forEach(function(key){
+    cur[key+"C"].lerp(tmpC.setHex(p[key]),k);
+  });
+  WEATHER.night=cur.night;WEATHER.rain=cur.rain;
+  /* aplica no mundo (só cor/intensidade: leve!) */
+  scene.background.copy(cur.bgC);
+  scene.fog.color.copy(cur.bgC);
+  scene.fog.near=cur.fogNear;scene.fog.far=cur.fogFar;
+  if(hemiLight){hemiLight.intensity=cur.hemi;hemiLight.color.copy(cur.hemiSkyC);
+    hemiLight.groundColor.copy(cur.hemiGndC);}
+  if(sunLight){sunLight.intensity=cur.sun;sunLight.color.copy(cur.sunColC);}
+  if(ambLight)ambLight.intensity=cur.amb;
+  cloudMats.forEach(function(m){m.color.copy(cur.cloudC);m.opacity=cur.cloudOp;});
+  if(waterMesh)waterMesh.material.color.copy(cur.waterC);
+  rainbowMats.forEach(function(m){m.opacity=cur.rainbow;m.visible=cur.rainbow>.02;});
+  if(sunBallMesh){sunBallMesh.material.opacity=cur.sunBall;
+    sunBallMesh.visible=cur.sunBall>.02;}
+  if(moonMesh){moonMesh.material.opacity=cur.moon;moonMesh.visible=cur.moon>.02;
+    moonGlow.material.opacity=cur.moon*.55;moonGlow.visible=cur.moon>.02;}
+  if(starsPts){starsPts.material.opacity=cur.stars*.95;
+    starsPts.visible=cur.stars>.02;starsPts.rotation.y+=dt*.004;}
+  var bulbWarm=updateWeather._bulb||(updateWeather._bulb=new THREE.Color(0xffe9a8));
+  lampGlows.forEach(function(l){
+    l.glowMat.opacity=cur.lamp*.5;
+    l.bulbMat.color.copy(tmpC.setHex(0xe8dcc0)).lerp(bulbWarm,cur.lamp);
+  });
+  /* borboletas dormem na chuva e de noite */
+  var bfShow=cur.night<.5&&cur.rain<.5;
+  if(updateWeather._bf!==bfShow){updateWeather._bf=bfShow;
+    butterflies.forEach(function(b){b.g.visible=bfShow;});}
+  updateRainFx(dt,cur);
+  updateNightFx(dt,cur);
+  /* ondinhas da chuva caindo no lago */
+  if(cur.rain>.5&&G.mode==="playing"&&Math.random()<dt*2.4){
+    var ra=Math.random()*Math.PI*2,rr=Math.sqrt(Math.random())*.85;
+    addRipple({x:Math.cos(ra)*LAKE.rx*rr,z:Math.sin(ra)*LAKE.rz*rr});
+  }
+  /* barulhinho da chuva (bem baixinho, só quando chove) */
+  if(WEATHER.rainGain&&AC){
+    var target=cur.rain*.045;
+    if(Math.abs(target-WEATHER.rainGainVal)>.006){
+      WEATHER.rainGainVal=target;
+      WEATHER.rainGain.gain.setTargetAtTime(target,AC.currentTime,.5);
+    }
+  }
+}
+function updateRainFx(dt,cur){
+  if(!rainPts)return;
+  var show=cur.rain>.02;
+  rainPts.visible=show;
+  if(!show)return;
+  rainPts.material.opacity=cur.rain*.5;
+  rainPts.position.set(camera.position.x,0,camera.position.z);
+  var pos=rainPts.geometry.attributes.position,arr=pos.array;
+  for(var i=0;i<arr.length;i+=3){
+    arr[i+1]-=dt*23;          /* cai */
+    arr[i]+=dt*2.4;           /* ventinho de lado */
+    if(arr[i+1]<0){arr[i+1]=25;arr[i]=(Math.random()-.5)*62;arr[i+2]=(Math.random()-.5)*62;}
+    if(arr[i]>32)arr[i]-=64;
+  }
+  pos.needsUpdate=true;
+}
+function updateNightFx(dt,cur){
+  var show=cur.night>.02;
+  if(fireflyPts){
+    fireflyPts.visible=show;
+    if(show){
+      fireflyPts.material.opacity=cur.night*(.65+.35*Math.sin(G.time*2.3));
+      var pos=fireflyPts.geometry.attributes.position,arr=pos.array,base=fireflyBase;
+      for(var i=0;i<base.length;i+=3){
+        arr[i]  =base[i]  +Math.sin(G.time*.7+i)*1.1;
+        arr[i+1]=base[i+1]+Math.sin(G.time*1.3+i*1.7)*.35;
+        arr[i+2]=base[i+2]+Math.cos(G.time*.6+i)*1.1;
+      }
+      pos.needsUpdate=true;
+    }
+  }
+  if(lurePts){ /* luzinhas dos peixes do fundão passeando no lago */
+    lurePts.visible=show;
+    if(show){
+      lurePts.material.opacity=cur.night*(.55+.45*Math.sin(G.time*1.8));
+      var lp=lurePts.geometry.attributes.position,la=lp.array;
+      for(var j=0;j<4;j++){
+        var a=G.time*(.1+j*.035)*(j%2?1:-1)+j*1.9;
+        la[j*3]=Math.cos(a)*LAKE.rx*(.45+j*.11);
+        la[j*3+1]=.16;
+        la[j*3+2]=Math.sin(a)*LAKE.rz*(.45+j*.11);
+      }
+      lp.needsUpdate=true;
+    }
+  }
+}
+
 /* ================= ÁUDIO ================= */
 var AC=null;
 function audio(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)();}catch(e){}}
-  if(AC&&AC.state==="suspended")AC.resume();return AC;}
+  if(AC&&AC.state==="suspended")AC.resume();
+  /* barulhinho da chuvinha: ruído filtrado em loop, volume pelo clima */
+  if(AC&&!WEATHER.rainGain){
+    try{
+      var len=AC.sampleRate*2,buf=AC.createBuffer(1,len,AC.sampleRate),ch=buf.getChannelData(0);
+      var last=0;
+      for(var i=0;i<len;i++){var white=Math.random()*2-1;
+        last=(last+.02*white)/1.02;ch[i]=last*3.2;} /* ruído macio, tipo chuva */
+      var src=AC.createBufferSource();src.buffer=buf;src.loop=true;
+      var f=AC.createBiquadFilter();f.type="lowpass";f.frequency.value=1100;
+      WEATHER.rainGain=AC.createGain();WEATHER.rainGain.gain.value=0;
+      src.connect(f);f.connect(WEATHER.rainGain);WEATHER.rainGain.connect(AC.destination);
+      src.start();
+    }catch(e){}
+  }
+  return AC;}
 function ensureAudio(){audio();}
 function tone(f,d,type,vol,slide){
   var ac=AC;if(!ac)return;
@@ -776,6 +1020,48 @@ function fishArtSVG(f,size){
       +'<path d="M84 42 l8-12 8 12 8-12 8 12" stroke="'+f.c2+'" stroke-width="5" fill="none"/>'
       +'<path d="M58 82 l-8 14 M118 82 l8 14" stroke="'+f.c2+'" stroke-width="8" stroke-linecap="round"/></svg>';
   }
+  if(f.type==="demon"){ /* peixe-pescador do fundão: isca brilhante e dentão */
+    return head
+      +'<path d="M158 58 L196 30 Q188 58 196 86 Z" fill="#141c2c"/>'
+      +'<path d="M26 58 Q30 16 84 12 Q140 10 158 44 Q166 74 138 92 Q84 106 48 92 Q28 82 26 58Z" fill="#1c2438"/>'
+      +'<path d="M30 62 Q58 44 96 52 Q70 78 38 76 Q28 70 30 62Z" fill="#3a0f18"/>'
+      +'<path d="M36 58 l5 16 5-15 5 16 5-15 5 15 5-14 5 13" stroke="#eef6ff" stroke-width="4" fill="none"/>'
+      +'<path d="M40 74 l5-13 5 12 5-13 5 12 5-11" stroke="#eef6ff" stroke-width="3.5" fill="none"/>'
+      +'<path d="M84 14 Q66 -6 40 2" stroke="#3a4a66" stroke-width="5" fill="none"/>'
+      +'<circle cx="36" cy="4" r="9" fill="#7dfcff" opacity=".35"/><circle cx="36" cy="4" r="5" fill="#c8fbff"/>'
+      +'<circle cx="106" cy="38" r="5" fill="#ffd34d"/><circle cx="106" cy="38" r="2" fill="#10222e"/>'
+      +'<path d="M128 22 l6-12 4 12 M146 34 l9-9 1 12" stroke="#3a4a66" stroke-width="5" fill="none"/></svg>';
+  }
+  if(f.type==="blob"){ /* peixe-bolha: rosado e derretido */
+    return head
+      +'<path d="M52 96 Q34 60 52 34 Q70 10 104 12 Q140 14 152 44 Q162 72 146 94 Q100 108 52 96Z" fill="#f2a7b8"/>'
+      +'<path d="M88 52 Q100 40 112 52 Q108 74 100 78 Q92 74 88 52Z" fill="#e88aa0"/>'
+      +'<circle cx="70" cy="44" r="6" fill="#5e2a38"/><circle cx="130" cy="44" r="6" fill="#5e2a38"/>'
+      +'<path d="M84 92 Q100 84 116 92" stroke="#b85a72" stroke-width="5" fill="none" stroke-linecap="round"/>'
+      +'<path d="M44 70 Q30 76 36 88 M156 70 Q170 76 164 88" stroke="#e88aa0" stroke-width="9" fill="none" stroke-linecap="round"/></svg>';
+  }
+  if(f.type==="goblin"){ /* tubarão-duende: focinho comprido */
+    return head
+      +'<path d="M152 55 L198 16 Q188 55 198 96 Z" fill="'+f.c+'"/>'
+      +'<path d="M6 44 Q60 26 128 30 Q168 34 180 55 Q168 80 118 86 Q52 90 22 66 Q10 56 6 44Z" fill="'+f.c+'"/>'
+      +'<path d="M22 70 Q70 88 146 72 Q92 96 36 80Z" fill="#f4e8e2"/>'
+      +'<path d="M26 66 l4 10 4-9 4 10 4-9 4 9" stroke="#fff" stroke-width="3" fill="none"/>'
+      +'<circle cx="52" cy="50" r="5" fill="#10222e"/>'
+      +'<path d="M96 84 Q112 104 128 88 Q110 80 96 84Z" fill="'+f.c+'"/></svg>';
+  }
+  if(f.type==="dragon"||f.type==="viper"||f.type==="pelican"){
+    return head
+      +'<path d="M120 58 Q160 44 196 62 Q162 66 128 68Z" fill="'+f.c2+'" opacity=".8"/>'
+      +'<path d="M14 52 Q60 30 118 44 Q140 50 138 60 Q136 72 110 74 Q52 78 20 66 Q12 60 14 52Z" fill="'+f.c+'"/>'
+      +(f.type==="pelican"?'<path d="M18 60 Q44 96 84 82 Q60 66 30 58Z" fill="'+f.c2+'" opacity=".75"/>':'')
+      +'<path d="M18 56 l5 15 5-14 5 15 5-13 5 12" stroke="#eef6ff" stroke-width="3.5" fill="none"/>'
+      +'<circle cx="42" cy="46" r="5" fill="'+f.c2+'"/><circle cx="42" cy="46" r="2" fill="#10222e"/>'
+      +(f.type==="dragon"
+        ?'<path d="M52 38 Q44 16 26 12" stroke="#3a4a66" stroke-width="4" fill="none"/><circle cx="24" cy="12" r="6" fill="#ff5e4d" opacity=".4"/><circle cx="24" cy="12" r="3.5" fill="#ffb0a0"/>'
+          +'<circle cx="84" cy="66" r="3" fill="#7dfcff"/><circle cx="104" cy="64" r="3" fill="#7dfcff"/><circle cx="124" cy="60" r="3" fill="#7dfcff"/>'
+        :'')
+      +'</svg>';
+  }
   return head
     +'<defs><linearGradient id="'+id+'" x1="0" y1="0" x2="0" y2="1">'
     +'<stop offset="0" stop-color="'+f.c+'"/><stop offset="1" stop-color="'+f.c2+'"/></linearGradient></defs>'
@@ -785,7 +1071,8 @@ function fishArtSVG(f,size){
     +'<path d="M84 88 Q100 104 118 92 Q100 84 84 88Z" fill="'+f.c2+'" opacity=".8"/>'
     +'<path d="M52 34 Q44 55 52 76" stroke="rgba(0,0,0,.25)" stroke-width="4" fill="none"/>'
     +(f.glow?'<path d="M96 30 l2.5 7 7 1 -6 4.5 2 7 -6-4.5 -6 4.5 2-7 -6-4.5 7-1Z" fill="#ffffff" opacity=".9"/>':'')
-    +'<circle cx="38" cy="48" r="6" fill="#10222e"/><circle cx="40" cy="46" r="2" fill="#fff"/>'
+    +(f.night?'<circle cx="70" cy="72" r="3.5" fill="'+f.c2+'"/><circle cx="96" cy="78" r="3.5" fill="'+f.c2+'"/><circle cx="122" cy="74" r="3.5" fill="'+f.c2+'"/>':'')
+    +'<circle cx="38" cy="48" r="6" fill="'+(f.night?f.c2:"#10222e")+'"/><circle cx="40" cy="46" r="2" fill="#fff"/>'
     +'<path d="M18 58 Q28 62 36 58" stroke="rgba(0,0,0,.35)" stroke-width="3" fill="none"/></svg>';
 }
 function gainXP(n){
@@ -833,7 +1120,10 @@ function nearestSpot(x,z){
   });
   return bd<5.2?best:null;
 }
-var renderer,scene,camera,sunLight;
+var renderer,scene,camera,sunLight,hemiLight,ambLight;
+var cloudMats=[],rainbowMats=[],lampGlows=[],sunBallMesh=null;
+var moonMesh=null,moonGlow=null,starsPts=null,rainPts=null;
+var fireflyPts=null,fireflyBase=null,lurePts=null;
 var waterMesh,waterTex,fishShadows=[],clouds=[],ripples=[],splashes=[],pellets=[];
 var playerMesh,rodView,rodViewTip,rodReel,bobberMesh,lineMesh,catchFishMesh,shadowTarget=null;
 var remotePlayers={}; /* index -> {mesh,rod,bobber,line,target:{...},name} */
@@ -883,7 +1173,7 @@ function initThree(){
   scene.fog=new THREE.Fog(0x8ec9e8,55,120);
   camera=new THREE.PerspectiveCamera(62,window.innerWidth/window.innerHeight,.08,300);
 
-  var hemi=new THREE.HemisphereLight(0xeaf6ff,0x4a7a3a,.95);scene.add(hemi);
+  hemiLight=new THREE.HemisphereLight(0xeaf6ff,0x4a7a3a,.95);scene.add(hemiLight);
   sunLight=new THREE.DirectionalLight(0xfff2d8,1.9);
   sunLight.position.set(24,36,14);sunLight.castShadow=true;
   sunLight.shadow.mapSize.set(1024,1024);
@@ -891,9 +1181,11 @@ function initThree(){
   sunLight.shadow.camera.top=40;sunLight.shadow.camera.bottom=-40;
   sunLight.shadow.camera.far=90;sunLight.shadow.bias=-0.0006;
   scene.add(sunLight);
-  scene.add(new THREE.AmbientLight(0xffffff,.25));
+  ambLight=new THREE.AmbientLight(0xffffff,.25);scene.add(ambLight);
 
   buildMap();
+  buildWeatherFx();
+  wxCurInit();
   playerMesh=buildCharacter(SHIRT_COLORS[S.myColor%SHIRT_COLORS.length],"");
   scene.add(playerMesh);
   P.pos=new THREE.Vector3(0,0,20);
@@ -1029,8 +1321,14 @@ function buildMap(){
     var lamp=new THREE.Group();
     cyl(.06,.09,2.5,0x39434c,0,1.25,0,lamp,8);
     var bulb=new THREE.Mesh(new THREE.SphereGeometry(.21,12,10),
-      new THREE.MeshBasicMaterial({color:0xffe9a8}));
+      new THREE.MeshBasicMaterial({color:0xe8dcc0}));
     bulb.position.y=2.62;lamp.add(bulb);
+    /* brilho do lampião aceso na chuva/noite (sem luz pesada, só o halo) */
+    var glow=new THREE.Mesh(new THREE.SphereGeometry(.62,12,10),
+      new THREE.MeshBasicMaterial({color:0xffd98a,transparent:true,opacity:0,
+        blending:THREE.AdditiveBlending,depthWrite:false}));
+    glow.position.y=2.62;lamp.add(glow);
+    lampGlows.push({glowMat:glow.material,bulbMat:bulb.material});
     var cap2=new THREE.Mesh(new THREE.ConeGeometry(.34,.3,10),mat(0x24476e));
     cap2.position.y=2.88;lamp.add(cap2);
     var lp=spotPoint(sp,2.4);
@@ -1066,9 +1364,10 @@ function buildMap(){
 
   /* ---- arco-iris no ceu + morros ao fundo (lugar bonito!) ---- */
   [0xff5e5e,0xffb03a,0xffd93b,0x37d67a,0x2ec4ff,0xc77dff].forEach(function(c,i){
-    var arc=new THREE.Mesh(new THREE.TorusGeometry(19+i*.55,.28,8,64,Math.PI),
-      new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.62,fog:false}));
+    var arcMat=new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.62,fog:false});
+    var arc=new THREE.Mesh(new THREE.TorusGeometry(19+i*.55,.28,8,64,Math.PI),arcMat);
     arc.position.set(0,-1,-33);scene.add(arc);
+    rainbowMats.push(arcMat); /* some na chuva e de noite */
   });
   [[-52,-34,20],[0,-58,26],[52,-34,20],[-62,8,18],[62,8,18]].forEach(function(h){
     var hill=new THREE.Mesh(new THREE.SphereGeometry(h[2],20,14),mat(0x4e9c5a));
@@ -1154,6 +1453,7 @@ function buildMap(){
   for(var cl=0;cl<7;cl++){
     var cloud=new THREE.Group();
     var cm=mat(0xffffff,{transparent:true,opacity:.92});
+    cloudMats.push(cm); /* nuvem escurece na chuva e de noite */
     [[0,0,0,2.2],[1.9,-.3,.3,1.5],[-1.9,-.35,.2,1.4],[.7,.55,-.4,1.3]].forEach(function(s){
       var sph=new THREE.Mesh(new THREE.SphereGeometry(s[3],12,10),cm);
       sph.position.set(s[0],s[1],s[2]);sph.scale.y=.55;cloud.add(sph);
@@ -1161,9 +1461,90 @@ function buildMap(){
     cloud.position.set(-45+cl*15,21+((cl*37)%7),-34+((cl*53)%46));
     scene.add(cloud);clouds.push(cloud);
   }
-  var sunBall=new THREE.Mesh(new THREE.SphereGeometry(3.2,18,14),
-    new THREE.MeshBasicMaterial({color:0xfff3b0}));
-  sunBall.position.set(52,42,-60);scene.add(sunBall);
+  sunBallMesh=new THREE.Mesh(new THREE.SphereGeometry(3.2,18,14),
+    new THREE.MeshBasicMaterial({color:0xfff3b0,transparent:true,opacity:1,fog:false}));
+  sunBallMesh.position.set(52,42,-60);scene.add(sunBallMesh);
+}
+
+/* ---- efeitos do clima, todos levinhos (Points = 1 desenho cada) ---- */
+var _glowTex=null;
+function glowTex(){
+  if(_glowTex)return _glowTex;
+  _glowTex=canvasTex(64,64,function(g){
+    var gr=g.createRadialGradient(32,32,2,32,32,30);
+    gr.addColorStop(0,"rgba(255,255,255,1)");
+    gr.addColorStop(.4,"rgba(255,255,255,.55)");
+    gr.addColorStop(1,"rgba(255,255,255,0)");
+    g.fillStyle=gr;g.fillRect(0,0,64,64);
+  });
+  return _glowTex;
+}
+function buildWeatherFx(){
+  /* estrelas */
+  var starPos=new Float32Array(280*3);
+  for(var i=0;i<280;i++){
+    var a=Math.random()*Math.PI*2,e=.18+Math.random()*1.25,r=135;
+    starPos[i*3]=Math.cos(a)*Math.cos(e)*r;
+    starPos[i*3+1]=Math.sin(e)*r;
+    starPos[i*3+2]=Math.sin(a)*Math.cos(e)*r;
+  }
+  var starGeo=new THREE.BufferGeometry();
+  starGeo.setAttribute("position",new THREE.BufferAttribute(starPos,3));
+  starsPts=new THREE.Points(starGeo,new THREE.PointsMaterial({
+    size:1.8,sizeAttenuation:false,map:glowTex(),color:0xeaf2ff,
+    transparent:true,opacity:0,depthWrite:false,fog:false}));
+  starsPts.frustumCulled=false;starsPts.visible=false;scene.add(starsPts);
+  /* lua + halo */
+  moonMesh=new THREE.Mesh(new THREE.SphereGeometry(3,18,14),
+    new THREE.MeshBasicMaterial({color:0xf4f0dc,transparent:true,opacity:0,fog:false}));
+  moonMesh.position.set(-52,44,-62);moonMesh.visible=false;scene.add(moonMesh);
+  moonGlow=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex(),color:0xcfe0ff,
+    transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,fog:false}));
+  moonGlow.scale.set(22,22,1);moonGlow.position.copy(moonMesh.position);
+  moonGlow.visible=false;scene.add(moonGlow);
+  /* chuvinha tranquila: 650 gotinhas num Points só */
+  var streak=canvasTex(16,64,function(g){
+    var gr=g.createLinearGradient(0,0,0,64);
+    gr.addColorStop(0,"rgba(255,255,255,0)");
+    gr.addColorStop(.55,"rgba(255,255,255,.85)");
+    gr.addColorStop(1,"rgba(255,255,255,0)");
+    g.fillStyle=gr;g.fillRect(6,0,4,64);
+  });
+  var rainPos=new Float32Array(650*3);
+  for(var j=0;j<650;j++){
+    rainPos[j*3]=(Math.random()-.5)*62;
+    rainPos[j*3+1]=Math.random()*25;
+    rainPos[j*3+2]=(Math.random()-.5)*62;
+  }
+  var rainGeo=new THREE.BufferGeometry();
+  rainGeo.setAttribute("position",new THREE.BufferAttribute(rainPos,3));
+  rainPts=new THREE.Points(rainGeo,new THREE.PointsMaterial({
+    size:1.05,map:streak,color:0xd6ecfa,transparent:true,opacity:0,depthWrite:false}));
+  rainPts.frustumCulled=false;rainPts.visible=false;rainPts.renderOrder=5;scene.add(rainPts);
+  /* vaga-lumes ao redor do lago, só de noite */
+  fireflyBase=new Float32Array(36*3);
+  var ffPos=new Float32Array(36*3);
+  for(var f=0;f<36;f++){
+    var fa=f/36*Math.PI*2+Math.random()*.4,fr=1.12+Math.random()*.22;
+    fireflyBase[f*3]=Math.cos(fa)*LAKE.rx*fr;
+    fireflyBase[f*3+1]=.7+Math.random()*1.6;
+    fireflyBase[f*3+2]=Math.sin(fa)*LAKE.rz*fr;
+    ffPos[f*3]=fireflyBase[f*3];ffPos[f*3+1]=fireflyBase[f*3+1];ffPos[f*3+2]=fireflyBase[f*3+2];
+  }
+  var ffGeo=new THREE.BufferGeometry();
+  ffGeo.setAttribute("position",new THREE.BufferAttribute(ffPos,3));
+  fireflyPts=new THREE.Points(ffGeo,new THREE.PointsMaterial({
+    size:.42,map:glowTex(),color:0xcfff8a,transparent:true,opacity:0,
+    blending:THREE.AdditiveBlending,depthWrite:false}));
+  fireflyPts.frustumCulled=false;fireflyPts.visible=false;scene.add(fireflyPts);
+  /* luzinhas dos peixes do fundão passeando na água de noite */
+  var lurePos=new Float32Array(4*3);
+  var lureGeo=new THREE.BufferGeometry();
+  lureGeo.setAttribute("position",new THREE.BufferAttribute(lurePos,3));
+  lurePts=new THREE.Points(lureGeo,new THREE.PointsMaterial({
+    size:.6,map:glowTex(),color:0x7dfcff,transparent:true,opacity:0,
+    blending:THREE.AdditiveBlending,depthWrite:false}));
+  lurePts.frustumCulled=false;lurePts.visible=false;scene.add(lurePts);
 }
 
 function buildTree(x,z,s){
@@ -1378,12 +1759,147 @@ function buildRainbowMesh(){
   g.userData.tail=tail;
   return g;
 }
+/* ---- peixes feios do fundão do oceano (só de noite) ---- */
+function buildDemonMesh(){ /* peixe-pescador: o Peixe do Demônio */
+  var g=new THREE.Group();
+  var body=new THREE.Mesh(new THREE.SphereGeometry(.58,16,12),glowMat(0x1c2438,1));
+  body.scale.set(1.25,1,.85);body.castShadow=true;g.add(body);
+  var belly=new THREE.Mesh(new THREE.SphereGeometry(.5,14,10),glowMat(0x2c3a56,1));
+  belly.scale.set(1.15,.8,.75);belly.position.set(.05,-.2,0);g.add(belly);
+  /* bocão com dentão */
+  var mouth=new THREE.Mesh(new THREE.SphereGeometry(.4,14,10),mat(0x3a0f18));
+  mouth.scale.set(.75,.72,.95);mouth.position.set(.55,-.08,0);g.add(mouth);
+  for(var i=0;i<7;i++){
+    var zz=-.3+i*.1;
+    var tUp=new THREE.Mesh(new THREE.ConeGeometry(.035,.2,5),mat(0xeef6ff));
+    tUp.rotation.x=Math.PI;tUp.position.set(.72,.1,zz);g.add(tUp);
+    var tDn=new THREE.Mesh(new THREE.ConeGeometry(.035,.18,5),mat(0xeef6ff));
+    tDn.position.set(.72,-.3,zz);g.add(tDn);
+  }
+  var jaw=new THREE.Mesh(new THREE.SphereGeometry(.38,12,9),glowMat(0x232f49,1));
+  jaw.scale.set(.9,.45,.9);jaw.position.set(.5,-.42,0);g.add(jaw);
+  /* isca brilhante na cabecinha (a luz que ele usa pra caçar) */
+  var stalk=cyl(.018,.028,.85,0x3a4a66,.28,.78,0,g,6);
+  stalk.rotation.z=.85;
+  var bulb=new THREE.Mesh(new THREE.SphereGeometry(.09,10,8),
+    new THREE.MeshBasicMaterial({color:0xc8fbff}));
+  bulb.position.set(.68,1.02,0);g.add(bulb);
+  var halo=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex(),color:0x7dfcff,
+    transparent:true,opacity:.85,blending:THREE.AdditiveBlending,depthWrite:false}));
+  halo.scale.set(.85,.85,1);halo.position.copy(bulb.position);g.add(halo);
+  [-1,1].forEach(function(s){
+    var eye=new THREE.Mesh(new THREE.SphereGeometry(.055,8,8),
+      new THREE.MeshBasicMaterial({color:0xffd34d}));
+    eye.position.set(.42,.3,.34*s);g.add(eye);
+    var pec=new THREE.Mesh(new THREE.ConeGeometry(.16,.42,4),glowMat(0x2c3a56,1));
+    pec.scale.z=.25;pec.position.set(-.05,-.28,.42*s);pec.rotation.x=s*1.8;g.add(pec);
+  });
+  for(var sp=0;sp<4;sp++){
+    var spine=new THREE.Mesh(new THREE.ConeGeometry(.06,.3,5),glowMat(0x3a4a66,1));
+    spine.position.set(.12-sp*.24,.52-sp*.05,0);spine.rotation.z=.35;g.add(spine);
+  }
+  var tail=new THREE.Mesh(new THREE.ConeGeometry(.36,.62,4),glowMat(0x141c2c,1));
+  tail.rotation.z=Math.PI/2;tail.scale.z=.3;tail.position.x=-.95;g.add(tail);
+  g.userData.tail=tail;
+  return g;
+}
+function buildDragonMesh(color,lure){ /* dragão negro / víbora do abismo */
+  var g=new THREE.Group();
+  var body=new THREE.Mesh(new THREE.CapsuleGeometry(.24,1.35,5,10),glowMat(color,1));
+  body.rotation.z=Math.PI/2;body.castShadow=true;g.add(body);
+  var head=new THREE.Mesh(new THREE.SphereGeometry(.3,12,10),glowMat(color,1));
+  head.scale.set(1.25,.9,.85);head.position.set(.85,.05,0);g.add(head);
+  for(var i=0;i<6;i++){
+    var zz=-.16+i*.065;
+    var tUp=new THREE.Mesh(new THREE.ConeGeometry(.028,.24,5),mat(0xeef6ff));
+    tUp.rotation.x=Math.PI;tUp.position.set(1.08,.02,zz);g.add(tUp);
+    var tDn=new THREE.Mesh(new THREE.ConeGeometry(.028,.22,5),mat(0xeef6ff));
+    tDn.position.set(1.08,-.24,zz);g.add(tDn);
+  }
+  [-1,1].forEach(function(s){
+    var eye=new THREE.Mesh(new THREE.SphereGeometry(.05,8,8),
+      new THREE.MeshBasicMaterial({color:lure?0xff5e4d:0x8fb8cc}));
+    eye.position.set(.95,.2,.18*s);g.add(eye);
+  });
+  if(lure){ /* barbelinha com luzinha no queixo + pontinhos brilhantes */
+    var barb=cyl(.012,.02,.55,0x3a4a66,.95,-.42,0,g,5);barb.rotation.z=-.4;
+    var tip=new THREE.Mesh(new THREE.SphereGeometry(.055,8,8),
+      new THREE.MeshBasicMaterial({color:0xffb0a0}));
+    tip.position.set(1.08,-.68,0);g.add(tip);
+    for(var d=0;d<5;d++){
+      var dot=new THREE.Mesh(new THREE.SphereGeometry(.04,7,6),
+        new THREE.MeshBasicMaterial({color:0x7dfcff}));
+      dot.position.set(.45-d*.34,-.16,.2);g.add(dot);
+      var dot2=dot.clone();dot2.position.z=-.2;g.add(dot2);
+    }
+  }
+  var tail=new THREE.Mesh(new THREE.ConeGeometry(.2,.7,4),glowMat(color,1));
+  tail.rotation.z=Math.PI/2;tail.scale.z=.25;tail.position.x=-1.2;g.add(tail);
+  g.userData.tail=tail;
+  return g;
+}
+function buildPelicanMesh(){ /* enguia-pelicano: bocão de bolsa */
+  var g=buildDragonMesh(0x4a3a5e,false);
+  var pouch=new THREE.Mesh(new THREE.SphereGeometry(.42,12,10),glowMat(0x8a6bb8,1));
+  pouch.scale.set(1.15,.85,.8);pouch.position.set(.95,-.38,0);g.add(pouch);
+  return g;
+}
+function buildBlobMesh(){ /* peixe-bolha: rosado e derretido */
+  var g=new THREE.Group();
+  var body=new THREE.Mesh(new THREE.SphereGeometry(.55,16,12),glowMat(0xf2a7b8,1));
+  body.scale.set(1.05,1,.9);body.castShadow=true;g.add(body);
+  var nose=new THREE.Mesh(new THREE.SphereGeometry(.2,10,8),glowMat(0xe88aa0,1));
+  nose.scale.set(.8,1.15,.8);nose.position.set(.48,-.05,0);g.add(nose);
+  [-1,1].forEach(function(s){
+    var eye=new THREE.Mesh(new THREE.SphereGeometry(.06,8,8),mat(0x5e2a38));
+    eye.position.set(.42,.24,.26*s);g.add(eye);
+    var fin=new THREE.Mesh(new THREE.ConeGeometry(.15,.4,4),glowMat(0xe88aa0,1));
+    fin.scale.z=.3;fin.position.set(-.1,-.2,.48*s);fin.rotation.x=s*1.9;g.add(fin);
+  });
+  var mouth=new THREE.Mesh(new THREE.TorusGeometry(.14,.03,6,14,Math.PI),mat(0xb85a72));
+  mouth.position.set(.52,-.34,0);mouth.rotation.y=Math.PI/2;g.add(mouth);
+  var tail=new THREE.Mesh(new THREE.ConeGeometry(.3,.55,4),glowMat(0xe88aa0,1));
+  tail.rotation.z=Math.PI/2;tail.scale.z=.3;tail.position.x=-.82;g.add(tail);
+  g.userData.tail=tail;
+  return g;
+}
+function buildGoblinMesh(){ /* tubarão-duende: focinho comprido */
+  var g=new THREE.Group();
+  var body=new THREE.Mesh(new THREE.SphereGeometry(.55,16,12),glowMat(0xd8a7a0,1));
+  body.scale.set(2.2,.78,.68);body.castShadow=true;g.add(body);
+  var belly=new THREE.Mesh(new THREE.SphereGeometry(.52,16,12),mat(0xf4e8e2));
+  belly.scale.set(2,.62,.6);belly.position.y=-.14;g.add(belly);
+  var snout=new THREE.Mesh(new THREE.ConeGeometry(.3,1.05,10),glowMat(0xd8a7a0,1));
+  snout.rotation.z=-Math.PI/2;snout.scale.z=.55;snout.position.set(1.45,.22,0);g.add(snout);
+  for(var i=0;i<6;i++){
+    var tooth=new THREE.Mesh(new THREE.ConeGeometry(.04,.2,5),mat(0xffffff));
+    tooth.rotation.x=Math.PI;tooth.position.set(1.18,-.12,-.15+i*.06);g.add(tooth);
+  }
+  var tail=new THREE.Mesh(new THREE.ConeGeometry(.55,.95,4),glowMat(0xc48f88,1));
+  tail.rotation.z=Math.PI/2;tail.scale.z=.25;tail.position.x=-1.55;g.add(tail);
+  var dorsal=new THREE.Mesh(new THREE.ConeGeometry(.36,.8,4),glowMat(0xc48f88,1));
+  dorsal.scale.z=.25;dorsal.position.set(-.15,.55,0);g.add(dorsal);
+  [-1,1].forEach(function(s){
+    var pec=new THREE.Mesh(new THREE.ConeGeometry(.24,.8,4),glowMat(0xc48f88,1));
+    pec.scale.z=.25;pec.position.set(.45,-.35,.45*s);pec.rotation.x=s*1.9;g.add(pec);
+    var eye=new THREE.Mesh(new THREE.SphereGeometry(.06,8,8),mat(0x10222e));
+    eye.position.set(.95,.14,.3*s);g.add(eye);
+  });
+  g.userData.tail=tail;
+  return g;
+}
 function setCatchMesh(f){
   if(catchFishMesh)scene.remove(catchFishMesh);
   if(!f||!f.c){catchFishMesh=buildFishMesh(0x8fae94,0x4d7263,1);}
   else if(f.type==="shark")catchFishMesh=buildSharkMesh();
   else if(f.type==="gator")catchFishMesh=buildGatorMesh();
   else if(f.type==="rainbow")catchFishMesh=buildRainbowMesh();
+  else if(f.type==="demon")catchFishMesh=buildDemonMesh();
+  else if(f.type==="dragon")catchFishMesh=buildDragonMesh(0x14181f,true);
+  else if(f.type==="viper")catchFishMesh=buildDragonMesh(0x2a3444,false);
+  else if(f.type==="pelican")catchFishMesh=buildPelicanMesh();
+  else if(f.type==="blob")catchFishMesh=buildBlobMesh();
+  else if(f.type==="goblin")catchFishMesh=buildGoblinMesh();
   else catchFishMesh=buildFishMesh(new THREE.Color(f.c).getHex(),
                                     new THREE.Color(f.c2).getHex(),1,f.glow?(f.rar>=2?2:1):0);
   catchFishMesh.visible=false;
@@ -1391,31 +1907,19 @@ function setCatchMesh(f){
 }
 
 /* personagem em terceira pessoa (você e os amigos)
-   V4: pescador de verdade — chapéuzinho de palha, rosto humano (olhos com
-   brilho, nariz, sorriso, orelhas), colete de pescador com bolsos, calça,
-   galocha e a vara na mão. */
+   Pescador de verdade — chapéuzinho de palha, rosto humano (olhos com
+   brilho, nariz, sorriso, orelhas), blusinha normal (sem colete, que
+   ficava um negocio marrom bugado no peito), calça, galocha e a vara
+   jogada no ombro, com a ponta virada pra tras, nas costas. */
 function buildCharacter(shirtColor,label){
   var g=new THREE.Group();
   var skin=0xd69a6b,skinDark=0xb87c50;
   var straw=0xeccd7e,strawDark=0xd9b45e;
   var hips=new THREE.Group();hips.position.y=.92;g.add(hips);
 
-  /* tronco: camisa + colete de pescador */
+  /* tronco: só a blusinha normal, limpinha, sem nada no peito */
   var torso=new THREE.Mesh(new THREE.CapsuleGeometry(.33,.48,6,14),mat(shirtColor));
   torso.position.y=.42;torso.scale.z=.86;torso.castShadow=true;hips.add(torso);
-  var vest=0x8a7a4a;
-  [-1,1].forEach(function(sd){
-    var panel=box(.27,.66,.09,vest,.165*sd,.4,.245,hips);
-    panel.rotation.y=-sd*.22;
-    var pocket=box(.19,.17,.05,0x77663c,.165*sd,.22,.3,hips);
-    pocket.rotation.y=-sd*.22;
-    var flap=box(.19,.06,.055,0x66552f,.165*sd,.33,.305,hips);
-    flap.rotation.y=-sd*.22;
-    var chest=box(.15,.13,.05,0x77663c,.165*sd,.58,.3,hips);
-    chest.rotation.y=-sd*.22;
-  });
-  box(.52,.66,.08,vest,0,.4,-.26,hips);                 /* costas do colete */
-  box(.07,.6,.03,0x4a3f24,0,.4,.29,hips);               /* ziper */
   /* cinto + fivela */
   var belt=new THREE.Mesh(new THREE.CylinderGeometry(.345,.36,.13,16),mat(0x6b4a2a));
   belt.position.y=.06;belt.scale.z=.86;hips.add(belt);
@@ -1496,7 +2000,10 @@ function buildCharacter(shirtColor,label){
   }
   var legL=leg(-1),legR=leg(1);
 
-  /* vara na mao direita, com cabo de cortica e molinete */
+  /* vara na mao direita, com cabo de cortica e molinete.
+     Andando/parado ela vai JOGADA NO OMBRO: a mao segura o cabo na
+     frente do corpo, a vara apoia no ombro direito e a ponta fica
+     virada pra tras, nas costas (pose no animateCharacter). */
   var rodG=new THREE.Group();
   var rodMesh=cyl(.015,.034,2.7,0x9a7b4f,0,1.18,0,rodG,7);
   cyl(.045,.05,.42,0xc9a86a,0,-.02,0,rodG,8);          /* cabo */
@@ -1505,8 +2012,10 @@ function buildCharacter(shirtColor,label){
   var spool=cyl(.07,.07,.1,0xc8d4dc,.1,.16,0,rodG,12);
   spool.rotation.z=Math.PI/2;
   rodG.position.set(0,-.72,.06);
-  rodG.rotation.x=-.45;
+  rodG.rotation.x=.14;
+  rodG.rotation.z=-.42; /* ponta pra tras e pra fora do ombro */
   armR.add(rodG);
+  armR.rotation.x=-1.12; /* braco segurando o cabo da vara no ombro */
 
   g.userData={hips:hips,armL:armL,armR:armR,legL:legL,legR:legR,rod:rodG,rodMesh:rodMesh,head:head,
     shirtMats:[torso,armL.userData.sleeve,armR.userData.sleeve,band]};
@@ -1875,13 +2384,21 @@ function animateCharacter(mesh,phase,moving,act,t){
   u.hips.position.y=.92+Math.abs(Math.sin(phase))*.07*moving+Math.sin(t*2)*.012;
   if(act==="idle"||act==="walk"){
     u.armL.rotation.x=-sw*.8;
-    u.armR.rotation.x=sw*.55-.25; /* segura a vara */
-    u.rod.rotation.x=-.45+Math.sin(t*1.8)*.05;
+    /* vara jogada no ombro direito: mao segurando o cabo na frente,
+       vara apoiada no ombro e ponta virada pra tras, nas costas.
+       O braco direito quase nao balanca (ta segurando a vara);
+       so um balancinho leve junto com o passo. */
+    u.armR.rotation.x=-1.12+Math.sin(phase)*.05*moving+Math.sin(t*1.8)*.015;
+    u.rod.rotation.x=.14+Math.sin(phase)*.045*moving+Math.sin(t*1.8)*.02;
+    /* inclinadinha pra fora do ombro, pra ponta aparecer nas costas
+       mesmo com a camera atras dele */
+    u.rod.rotation.z=-.42+Math.sin(phase)*.03*moving;
   }else{
     /* pescando: braços pra frente segurando a vara */
     u.armL.rotation.x=-.85+Math.sin(t*2.2)*.04;
     u.armR.rotation.x=-.95+(act==="reeling"?Math.sin(t*14)*.09:Math.sin(t*2.2)*.04);
     u.rod.rotation.x=act==="reeling"?-1.25:-1.1;
+    u.rod.rotation.z=0;
   }
 }
 
@@ -2055,12 +2572,20 @@ function pickCatch(){
   }
   var luck=FISHING.dist*1.15+rod.luck+bait.luck+(spot?spot.luck:0);
   var racao=racaoActive(); /* racao na agua chama os grandes! */
+  var nightF=WEATHER.night,rainF=WEATHER.rain; /* clima manda nos peixes! */
   var weights=FISH.map(function(f){
     var base=[100,40,12,2.7][f.rar];
     var w=base*f.wgt*Math.pow(1+luck,f.rar*.85);
     if(racao)w*=[.5,2.6,4,5.5][f.rar]; /* raro/epico/lendario muito mais chance */
     if(spot&&spot.fav&&f.type===spot.fav)w*=7;          /* fama do lugar */
     if(spot&&spot.favRar!==undefined&&f.rar>=spot.favRar)w*=1.9;
+    if(f.night){
+      /* peixe do fundão SÓ de noite — e de noite ele é a estrela */
+      w*=nightF<.25?0:nightF*2.4;
+    }else{
+      w*=1-.5*nightF; /* de noite os peixes do dia somem um pouco */
+    }
+    if(rainF>.05)w*=1+rainF*[-.15,.35,.6,.8][f.rar]; /* na chuva os grandes sobem */
     return w;
   });
   var sum=weights.reduce(function(a,b){return a+b;},0),rr=Math.random()*sum;
@@ -2125,6 +2650,7 @@ function landBobber(){
   FISHING.state="waiting";FISHING.waitT=0;
   FISHING.biteAt=1.7+Math.random()*3.4-BAITS[FISHING.baitUsed||0].luck*.35;
   if(racaoActive())FISHING.biteAt*=.7; /* com racao, belisca mais rapido */
+  if(WEATHER.rain>.5)FISHING.biteAt*=.82; /* na chuvinha belisca mais rapido */
   if(FISHING.biteAt<1.2)FISHING.biteAt=1.2;
   FISHING.nibbleAt=FISHING.biteAt*.45;
   P.bob=FISHING.to.clone();P.act="waiting";
@@ -2210,7 +2736,7 @@ function startCatchJump(){
   if(!FISHING.isItem){
     setCatchMesh(f);
     var scale=(.85+f.rar*.35+Math.min(1,(FISHING.pending?FISHING.pending.weight:1)*.05))*
-              (f.type==="shark"||f.type==="gator"?1.35:1);
+              (["shark","gator","demon","goblin"].indexOf(f.type)>=0?1.35:1);
     catchFishMesh.scale.setScalar(scale);
     catchFishMesh.visible=true;
   }else{
@@ -2303,6 +2829,10 @@ function showCatchCard(){
   $("catchNew").className="newTag"+((p.isNew||p.trophyNew)?" show":"");
   if(!p.isItem&&f.type==="rainbow")
     $("catchInfo").innerHTML+="🏆 <b>Selo de Melhor Pescador</b> e <b>troféu</b> são seus!<br>";
+  if(!p.isItem&&f.type==="demon")
+    $("catchInfo").innerHTML+="👹 O <b>Peixe do Demônio</b>, do fundão do oceano! A luzinha na cabeça dele é pra caçar no escuro!<br>";
+  else if(!p.isItem&&f.night)
+    $("catchInfo").innerHTML+="🌙 Peixe feio do <b>fundão do oceano</b> — só aparece de noite!<br>";
   $("catchSellVal").textContent="+"+p.value+" 🪙 agora";
   $("catchCard").classList.add("show");
   $("actionBtn").classList.add("hidden"); /* sem botao atras da carta */
@@ -2416,7 +2946,7 @@ function updateFishing(dt){
     /* DURABILIDADE: a vara desgasta na briga — mais com tensao alta, peixe
        forte puxando de volta e bicho grande (jacare/tubarao castigam muito).
        A de bambu (wear alto, dur baixa) trinca e quebra bem mais facil. */
-    var bigBicho=(!FISHING.isItem&&(FISHING.fish.type==="gator"||FISHING.fish.type==="shark"))?1.3:1;
+    var bigBicho=(!FISHING.isItem&&["gator","shark","demon","goblin"].indexOf(FISHING.fish.type)>=0)?1.3:1;
     var wearRate=rod.wear*bigBicho*
       (0.12+Math.pow(FISHING.tension/100,1.5)*0.9)*(0.55+str/9)*
       (FISHING.pulling?1.45:1)*(FISHING.holding?1:.35)*
@@ -2476,7 +3006,7 @@ function updateFishing(dt){
       catchFishMesh.rotation.z=jumping
         ?Math.sin(FISHING.reelJumpK*Math.PI*2)*.5:0;
       catchFishMesh.scale.setScalar((.62+FISHING.fish.rar*.18+FISHING.progress/100*.18)*
-        (FISHING.fish.type==="shark"||FISHING.fish.type==="gator"?1.15:1));
+        (["shark","gator","demon","goblin"].indexOf(FISHING.fish.type)>=0?1.15:1));
       if(catchFishMesh.userData.tail)
         catchFishMesh.userData.tail.rotation.y=Math.sin(G.time*24)*.7;
     }
@@ -2786,7 +3316,8 @@ function renderAlbum(){
     html+='<div class="cell'+(rec?"":" unknown")+'"><div class="art">'+
       (rec?fishArtSVG(f,76):fishArtSVG({c:"#33505e",c2:"#1d333f"},76))+
       '</div><div class="nm">'+(rec?f.name:"???")+'</div>'+
-      '<div class="dt">'+(rec?"x"+rec.count+" • maior "+fmtWeight(rec.biggest)+(f.type==="rainbow"?" • 🏆 troféu":""):RARITY[f.rar].name+" do lagão")+'</div></div>';
+      '<div class="dt">'+(rec?"x"+rec.count+" • maior "+fmtWeight(rec.biggest)+(f.type==="rainbow"?" • 🏆 troféu":"")+(f.night?" • 🌙 da noite":"")
+        :(f.night?"🌙 só de noite, do fundão":RARITY[f.rar].name+" do lagão"))+'</div></div>';
   });
   var gotItems=0;
   ITEMS.forEach(function(it){
@@ -2799,13 +3330,15 @@ function renderAlbum(){
   });
   $("fishGrid").innerHTML=html;
   $("albumSub").textContent="Bichos do lagão: "+got+"/"+FISH.length+" • Tesouros: "+gotItems+"/"+ITEMS.length+" • Total pescado: "+S.totalCaught+
-    (S.trophy?" • 🏆 Selo de Melhor Pescador + troféu do Peixe Arco-Íris!":" • 🌈 Pesca o Peixe Arco-Íris pra ganhar o selo e o troféu!");
+    (S.trophy?" • 🏆 Selo de Melhor Pescador + troféu do Peixe Arco-Íris!":" • 🌈 Pesca o Peixe Arco-Íris pra ganhar o selo e o troféu!")+
+    (S.collection["Peixe do Demônio"]?" • 👹 Tu já pescou o Peixe do Demônio!":" • 🌙 De noite vêm os peixes do fundão — até o Peixe do Demônio! 👹");
 }
 
 /* ================= ENTRAR / SAIR DO MAPA ================= */
 var SPAWNS=[[0,20],[-2.4,20.5],[2.4,20.5],[0,22]];
 function enterMap(role,myIndex,roster){
   G.mode="playing";G.role=role;G.myIndex=myIndex||0;
+  resetWeather(); /* toda pescaria começa de dia; o clima muda pescando */
   G.players=roster||[{name:"Você",color:S.myColor}];
   var sp=SPAWNS[G.myIndex%SPAWNS.length];
   P.pos.set(sp[0],0,sp[1]);P.yaw=Math.PI;P.act="idle";
@@ -2840,6 +3373,7 @@ function updatePlayersPill(){
 function backToMenu(){
   closeNet();clearNotices();
   G.mode="menu";G.role="solo";G.myIndex=0;
+  resetWeather(); /* menu sempre de dia, bonito */
   cam.mode="third";cam.blend=0;FISHING.state="off";P.act="idle";P.bob=null;
   bobberMesh.visible=false;lineMesh.visible=false;catchFishMesh.visible=false;
   $("biteMark").style.display="none";
@@ -2934,11 +3468,14 @@ function updateRemotes(dt){
 /* meu estado vai pros amigos (mesmo canal 'in' do A Invasão) */
 var lastStateSent=0;
 function myStateMsg(){
-  return {t:"in",idx:G.myIndex,
+  var msg={t:"in",idx:G.myIndex,
     x:Math.round(P.pos.x*100)/100,z:Math.round(P.pos.z*100)/100,y:Math.round(P.pos.y*100)/100,
     yaw:Math.round(P.yaw*100)/100,act:P.act,rod:S.rod,
     color:(G.players[G.myIndex]?G.players[G.myIndex].color:S.myColor),
     bob:P.bob?[Math.round(P.bob.x*100)/100,Math.round(P.bob.y*100)/100,Math.round(P.bob.z*100)/100]:null};
+  /* anfitrião manda o clima: todo mundo vê o mesmo céu */
+  if(G.role==="host")msg.wx=[WEATHER.phase,Math.round(WEATHER.t*10)/10];
+  return msg;
 }
 function sendStateNow(){
   if(G.mode!=="playing"||G.role==="solo")return;
@@ -3018,6 +3555,12 @@ function handleNetMessage(msg,peer){
     return;
   }
   if(msg.t==="in"){
+    /* clima do anfitrião: mesmo dia/chuva/noite pra todo mundo */
+    if(G.role==="guest"&&msg.wx&&msg.wx.length===2){
+      WEATHER.lastHostWx=Date.now();
+      if(msg.wx[0]!==WEATHER.phase)setWeatherPhase(msg.wx[0],true);
+      WEATHER.t=msg.wx[1]||0;
+    }
     applyRemoteState(msg);
     if(G.role==="host"){
       /* anfitrião repassa pros outros amigos da sala */
@@ -3047,7 +3590,7 @@ function handleNetMessage(msg,peer){
    Código curtinho da sala, canais de mensagem (MQTT + canal 443 ntfy)
    e plano B com código grandão pelo WhatsApp (WebRTC direto).
    Um cria a sala e manda o código, o amigo digita e entra — o jogo
-   começa sozinho. Até 4 no automático, 2 no plano B. Os dois na V7. */
+   começa sozinho. Até 4 no automático, 2 no plano B. Os dois na V9. */
 var NET_VER=2;
 var MQTT_BROKERS=[
   ['eclipse','wss://mqtt.eclipseprojects.io:443/mqtt'], /* porta 443: iPhone/operadora aceitam */
@@ -3604,7 +4147,7 @@ function createRoom(){
   },6000);
   netTimer(function(){
     if(NET.token!==token||G.mode==='playing'||connectedPeers().length)return;
-    setStatus('hostStatus','⏳ Ninguém entrou ainda. Confere se o amigo tá na V7, no mesmo link. Se não achar, usa o botão do WhatsApp aqui embaixo 👇');
+    setStatus('hostStatus','⏳ Ninguém entrou ainda. Confere se o amigo tá na V9, no mesmo link. Se não achar, usa o botão do WhatsApp aqui embaixo 👇');
   },25000);
   netEvery(function(){
     if(NET.token!==token)return;
@@ -3662,7 +4205,7 @@ function joinRoom(code){
   },8000);
   netTimer(function(){
     if(NET.token===token&&!guestPeer().connected)
-      setStatus('joinStatus','⏳ Ainda procurando a sala '+code+'. Se o código é esse mesmo, ele tá certo: confere se seu amigo tá com a sala aberta, na V7, mesmo link. Se não achar, usa o botão do WhatsApp aqui embaixo 👇');
+      setStatus('joinStatus','⏳ Ainda procurando a sala '+code+'. Se o código é esse mesmo, ele tá certo: confere se seu amigo tá com a sala aberta, na V9, mesmo link. Se não achar, usa o botão do WhatsApp aqui embaixo 👇');
   },20000);
 }
 
@@ -4048,6 +4591,7 @@ function frame(now){
     G.racaoWasActive=false;G.racaoShownSec=-1;updateRacaoBtn();
     if(G.mode==="playing")toast("🍚 O efeito da ração acabou. Joga outra pra chamar os grandes! ✨",2600);
   }
+  updateWeather(dt); /* dia -> chuvinha -> noite, mudando enquanto pesca */
   if(G.mode==="playing"){
     updateMovement(dt);
     updateInteract();

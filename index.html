@@ -51,8 +51,6 @@
   /* o desafio fica visivel pescando: e so 1 minuto, tem que ver o cronometro */
   #challengePill.ending { background:rgba(150,22,16,.88); border-color:rgba(255,120,100,.9);
     animation:pulse .4s infinite alternate; }
-  #todayBox { background:rgba(255,211,77,.13); border:1px solid rgba(255,211,77,.55);
-    border-radius:16px; padding:10px 12px; margin:0 0 14px; font-size:13.5px; font-weight:700; line-height:1.55; }
   .goldenRow { background:linear-gradient(180deg,rgba(255,211,77,.22),rgba(255,168,30,.12)) !important;
     border-color:rgba(255,211,77,.85) !important; box-shadow:0 0 18px rgba(255,200,40,.35); }
   #menuBtns { position:absolute; top:calc(78px + env(safe-area-inset-top,0px)); right:12px; display:flex; flex-direction:column; gap:8px; z-index:5; }
@@ -175,6 +173,19 @@
   .bigBtn.ghost { background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.35); box-shadow:none; font-size:16px; min-height:52px; }
   .bigBtn:active { transform:scale(.97); }
   .panelT { margin:0 0 6px; font-size:28px; font-weight:900; }
+  /* menu limpo: titulo + jogar / jogar com amigo / salvar / configuracao */
+  #menuScreen .card,#configScreen .card { width:min(400px,96vw); }
+  #menuScreen .gameTitle { margin-bottom:16px; }
+  .bigBtn.save { background:linear-gradient(180deg,#2ec4ff,#1273c9); }
+  .bigBtn.cfg { background:linear-gradient(180deg,#8a97a5,#5d6b78); }
+  .cfgRow { margin-top:16px; text-align:left; }
+  .cfgLab { font-size:16px; font-weight:900; margin-bottom:8px; }
+  .segBtns { display:flex; gap:8px; }
+  .segBtn { flex:1; min-height:52px; border:1px solid rgba(255,255,255,.35); border-radius:14px; cursor:pointer;
+            background:rgba(255,255,255,.10); color:#fff; font-size:14.5px; font-weight:900; padding:8px 4px; }
+  .segBtn.on { background:linear-gradient(180deg,#37d67a,#159947); border-color:rgba(255,255,255,.6);
+               box-shadow:0 4px 14px rgba(0,0,0,.35), inset 0 2px 0 rgba(255,255,255,.4); }
+  .segBtn:active { transform:scale(.97); }
   .step { font-size:14.5px; line-height:1.5; margin:14px 0 6px; }
   .roomCode { font-size:52px; font-weight:900; letter-spacing:10px; text-indent:10px; color:#ffd34d;
               background:rgba(0,0,0,.55); border:2px dashed rgba(255,211,77,.65); border-radius:16px; padding:12px 6px; margin-top:8px; }
@@ -414,31 +425,39 @@
   <button id="exitFishBtn" class="hidden">🚶 Sair da pesca</button>
   <button id="racaoBtn" class="hidden">🍚 Jogar ração</button>
   <button id="actionBtn" class="hidden">🎣 PESCAR</button>
-  <div id="version">Versão V13.beta</div>
+  <div id="version">Versão V15.beta</div>
 
-  <!-- MENU -->
+  <!-- MENU LIMPO: jogar / jogar com amigo / salvar / configuracao -->
   <div class="screen hidden" id="menuScreen">
     <div class="card">
       <div class="gameTitle">JOGO DE<span class="fish">🎣 PESCA</span></div>
-      <p class="tagline">Um campinho, um <b>lagão</b> no meio e duas lojinhas.<br>
-      Anda até a beira da água, pesca em <b>primeira pessoa</b> só com a vara na tela,
-      guarda os peixes no <b>aquário</b> ou vende, e compra vara, linha e isca melhores.<br>
-      Tem <b>46 bichos</b> pra pescar — até <b>tubarão</b>, <b>jacaré verdinho</b> e o
-      <b>Peixe Arco-Íris lendário</b>! 🌈 O <b>clima muda</b> enquanto tu pesca:
-      <b>dia ☀️, chuvinha 🌧️ e noite 🌙</b>, com um <b>reloginho no canto de cima</b> 🕐 mostrando a hora — e de noite entram os <b>peixes feios do
-      fundão do oceano</b>, até o <b>Peixe do Demônio</b>! 👹 Compra <b>ração</b> na loja e
-      joga na água pra chamar peixe <b>raro e lendário</b>! 🍚<br>
-      🎯 <b>Missão do dia</b>: pesca <b>3 peixes</b> e ganha <b>150 🪙</b>! ☀️ Todo dia tem um
-      <b>peixe do dia</b> diferente, que <b>só aparece naquele dia</b>! 🧰 De vez em quando um
-      <b>baú do tesouro</b> aparece escondido na lagoa, brilhando — lança a isca pertinho dele!
-      👑 Junta as moedas dos peixes raros e compra a <b>Vara Dourada</b> na loja!
-      Com seu amigo, aperta <b>🏆 Desafio</b>: quem pescar o <b>maior peixe</b> em <b>1 minuto</b> ganha <b>200 🪙</b>! 🔊 De fundo, só <b>som de natureza</b>: passarinho cantando (e voando!), vento, lago e a cachoeirinha caindo — e quando pegar um peixe, toca uma <b>musiquinha radical</b>! 🎸 As varas têm
-      <b>durabilidade</b>: a de <b>bambu</b> é bem baratinha, mas <b>trinca e quebra</b>
-      com peixe grande! 🎋 Dá pra jogar <b>com seu amigo</b>! 👥</p>
-      <div id="todayBox">🎯 Missão de hoje: pesca <b>3 peixes</b> e ganha <b>150 🪙</b></div>
-      <button class="bigBtn" id="btnSolo">▶ JOGAR SOZINHO</button>
-      <button class="bigBtn multi" id="btnMulti">👥 MULTIPLAYER (ATÉ 4)<small>mesmo sistema do A Invasão: código curtinho da sala</small></button>
-      <p class="tagline" style="margin:14px 0 0;font-size:13px;opacity:.8">🎣 <b>A ponta da vara envergou = peixe fisgou!</b> Aperta pra enrolar a linha!<br>🧵 Na loja tem <b>linhas reforçadas</b> pra peixe grande não arrebentar!<br>🐠 Peixe no <b>aquário</b> come <b>ração</b>, sobe de nível e <b>rende moeda</b> com o tempo!<br>🕹️ Joystick pra andar • arrasta a tela pra girar a câmera<br>No PC: WASD + mouse • E pra interagir • Espaço pra pescar</p>
+      <button class="bigBtn" id="btnSolo">▶ JOGAR</button>
+      <button class="bigBtn multi" id="btnMulti">👥 JOGAR COM AMIGO</button>
+      <button class="bigBtn save" id="btnSave">💾 SALVAR</button>
+      <button class="bigBtn cfg" id="btnConfig">⚙️ CONFIGURAÇÃO</button>
+    </div>
+  </div>
+
+  <!-- CONFIGURAÇÃO -->
+  <div class="screen hidden" id="configScreen">
+    <div class="card">
+      <h2 class="panelT">⚙️ CONFIGURAÇÃO</h2>
+      <div class="cfgRow">
+        <div class="cfgLab">📳 Vibrar ao pegar peixe</div>
+        <div class="segBtns">
+          <button class="segBtn" id="vibOn">LIGADO</button>
+          <button class="segBtn" id="vibOff">DESLIGADO</button>
+        </div>
+      </div>
+      <div class="cfgRow">
+        <div class="cfgLab">🎨 Qualidade</div>
+        <div class="segBtns">
+          <button class="segBtn" data-q="alta">ALTA</button>
+          <button class="segBtn" data-q="baixa">BAIXA</button>
+          <button class="segBtn" data-q="leve">LEVE</button>
+        </div>
+      </div>
+      <button class="bigBtn ghost" id="btnConfigBack">VOLTAR</button>
     </div>
   </div>
 
@@ -448,7 +467,7 @@
       <h2 class="panelT">👥 MULTIPLAYER</h2>
       <p class="tagline">Jogue com seu amigo, cada um no seu celular!<br>
       <b>Um cria a sala</b> e manda o código curtinho. <b>O amigo digita o código</b> e entra — o jogo começa sozinho! ▶<br>
-      Os dois na <b>V13</b>, no mesmo link!<br>
+      Os dois na <b>V15</b>, no mesmo link!<br>
       📱 <b>iPhone e Android juntos funciona!</b> Abre o link no <b>Safari</b> (iPhone) ou <b>Chrome</b> (Android), não dentro do WhatsApp.</p>
       <div id="multiChoice">
         <button class="bigBtn" id="btnHost">🏠 CRIAR SALA</button>
@@ -741,8 +760,13 @@ var S={
   trophy:false,    /* selo+trofeu de Melhor Pescador (Peixe Arco-Iris) */
   daily:{date:"",caught:0,claimed:false,dayCaught:0}, /* missao do dia + peixe do dia */
   desafioWins:0,   /* desafios do maior peixe ganhos com o amigo */
+  vibrate:true,    /* configuracao: vibrar ao pegar peixe */
+  quality:"baixa", /* configuracao: qualidade alta | baixa | leve */
   myColor:0
 };
+function vibrate(pattern){
+  try{if(S.vibrate&&navigator.vibrate)navigator.vibrate(pattern);}catch(e){}
+}
 function saveGame(){
   try{localStorage.setItem("jogo-de-pesca-save",JSON.stringify(S));}catch(e){}
 }
@@ -810,6 +834,8 @@ function loadGame(){
     S.daily.dayCaught=Math.floor(num(S.daily.dayCaught,0));
     S.daily.claimed=!!S.daily.claimed;
     S.desafioWins=Math.floor(num(S.desafioWins,0));
+    S.vibrate=S.vibrate!==false;
+    if(["alta","baixa","leve"].indexOf(S.quality)<0)S.quality="baixa";
   }catch(e){}
 }
 loadGame();
@@ -1771,6 +1797,37 @@ function distToShore(x,z){
   return Math.abs(d-1)*Math.min(LAKE.rx,LAKE.rz);
 }
 
+/* qualidade da configuracao: alta = resolucao cheia + sombra bonita;
+   baixa = meio-termo; leve = resolucao 1 e sem sombra (celular fraco) */
+function applyQuality(){
+  if(!renderer)return;
+  var q=S.quality,dpr=window.devicePixelRatio||1;
+  renderer.setPixelRatio(q==="alta"?Math.min(dpr,2):q==="leve"?1:Math.min(dpr,1.5));
+  renderer.setSize(window.innerWidth,window.innerHeight);
+  var shadows=q!=="leve";
+  if(sunLight){
+    sunLight.castShadow=shadows;
+    var ms=q==="alta"?2048:1024;
+    if(sunLight.shadow.mapSize.x!==ms){
+      sunLight.shadow.mapSize.set(ms,ms);
+      if(sunLight.shadow.map){sunLight.shadow.map.dispose();sunLight.shadow.map=null;}
+    }
+  }
+  if(renderer.shadowMap.enabled!==shadows){
+    renderer.shadowMap.enabled=shadows;
+    if(scene)scene.traverse(function(o){
+      if(!o.material)return;
+      (Array.isArray(o.material)?o.material:[o.material]).forEach(function(m){m.needsUpdate=true;});
+    });
+  }
+}
+function refreshConfigUI(){
+  $("vibOn").classList.toggle("on",!!S.vibrate);
+  $("vibOff").classList.toggle("on",!S.vibrate);
+  document.querySelectorAll("[data-q]").forEach(function(b){
+    b.classList.toggle("on",b.getAttribute("data-q")===S.quality);
+  });
+}
 function initThree(){
   renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:"high-performance"});
   renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.6)); /* leve no celular */
@@ -1819,6 +1876,7 @@ function initThree(){
   catchFishMesh.visible=false;scene.add(catchFishMesh);
 
   buildRodView();
+  applyQuality(); /* qualidade salva na configuracao */
   window.addEventListener("resize",function(){
     camera.aspect=window.innerWidth/window.innerHeight;camera.updateProjectionMatrix();
     renderer.setSize(window.innerWidth,window.innerHeight);
@@ -2912,8 +2970,8 @@ function buildCharacter(shirtColor,label){
      frente do corpo, a vara apoia no ombro direito e a ponta fica
      virada pra tras, nas costas (pose no animateCharacter). */
   var rodG=new THREE.Group();
-  var rodMesh=cyl(.015,.034,2.7,0x9a7b4f,0,1.18,0,rodG,7);
-  cyl(.045,.05,.42,0xc9a86a,0,-.02,0,rodG,8);          /* cabo */
+  var rodMesh=cyl(.015,.034,2.7,0x9a7b4f,0,1.18,0,rodG,16);
+  cyl(.045,.05,.42,0xc9a86a,0,-.02,0,rodG,14);          /* cabo */
   var reel=cyl(.105,.105,.085,0x39434c,.1,.16,0,rodG,12);
   reel.rotation.z=Math.PI/2;
   var spool=cyl(.07,.07,.1,0xc8d4dc,.1,.16,0,rodG,12);
@@ -2951,113 +3009,136 @@ function setRodColor(mesh,colorHex){
     if(o.isMesh&&o.geometry&&o.geometry.type==="CylinderGeometry"&&o.position.y>1)o.material=mat(colorHex);
   });
 }
-/* vara em primeira pessoa (colada na câmera). A METADE DE CIMA tem duas
-   juntas (rodUpper + rodTipSeg) pra ENVERGAR em curva quando o peixe
-   fisga — é a envergada que avisa, sem sinalzinho na tela! Quebrada,
-   essa metade dobra e fica pendurada. */
-var rodUpper=null,rodTipSeg=null,rodBlankLow=null,rodBlankUp=null,rodBlankTip=null,rodSpool=null,rodCracks=[],rodSplinters=[],rodSparkle=null;
-var rodWearStage=-1,rodWearRod=-1;
+/* vara em primeira pessoa (colada na câmera): UMA peça só, lisa e
+   brilhante, sem junta, trinca nem relevo. Ela ENVERGA numa curva
+   suave (a metade de cima) SÓ na hora que o peixe fisga; quando
+   começa a enrolar a linha, volta retinha ao normal. */
+var rodBlank=null,rodSpool=null,rodSparkle=null,rodGuides=[],rodTipCap=null;
+var rodWearStage=-1,rodWearRod=-1,rodCurveBend=-1;
+var ROD_LEN=2.9,ROD_Y0=-.2,ROD_SEG=44,ROD_RAD=16;
+var rodCenters=[],rodThetas=[];
+function rodTheta(s,bend){
+  var u=(s-.5)/.5;if(u<=0)return 0;if(u>1)u=1;
+  return bend*.95*(u*u*(3-2*u)); /* ângulo cresce suave: curva sem quina */
+}
+function rodRadius(s){return .0072+.019*Math.pow(1-s,1.12);}
+function updateRodCurve(bend){
+  if(!rodBlank||Math.abs(bend-rodCurveBend)<.0004)return;
+  rodCurveBend=bend;
+  var pos=rodBlank.geometry.attributes.position;
+  var nor=rodBlank.geometry.attributes.normal;
+  var ds=ROD_LEN/ROD_SEG,cy=ROD_Y0,cz=0,i,j;
+  for(i=0;i<=ROD_SEG;i++){
+    var s=i/ROD_SEG;
+    if(i>0){
+      var tm=rodTheta((i-.5)/ROD_SEG,bend);
+      cy+=Math.cos(tm)*ds;cz-=Math.sin(tm)*ds;
+    }
+    var th=rodTheta(s,bend);
+    rodCenters[i]={y:cy,z:cz};rodThetas[i]=th;
+    var r=rodRadius(s),ny=Math.sin(th),nz=Math.cos(th);
+    for(j=0;j<ROD_RAD;j++){
+      var a=j/ROD_RAD*Math.PI*2,ca=Math.cos(a),sa=Math.sin(a);
+      var k=i*ROD_RAD+j;
+      pos.setXYZ(k,ca*r,cy+sa*ny*r,cz+sa*nz*r);
+      nor.setXYZ(k,ca,sa*ny,sa*nz);
+    }
+  }
+  pos.needsUpdate=true;nor.needsUpdate=true;
+  /* passadores fininhos e coladinhos acompanham a curva */
+  rodGuides.forEach(function(gd){
+    var fi=gd.s*ROD_SEG,i0=Math.min(ROD_SEG-1,Math.floor(fi)),fr=fi-i0;
+    var c0=rodCenters[i0],c1=rodCenters[i0+1];
+    var th=rodThetas[i0]+(rodThetas[i0+1]-rodThetas[i0])*fr;
+    var off=rodRadius(gd.s)+gd.r*.62;
+    gd.mesh.position.set(0,c0.y+(c1.y-c0.y)*fr+Math.sin(th)*off,
+                           c0.z+(c1.z-c0.z)*fr+Math.cos(th)*off);
+    gd.mesh.rotation.x=-th;
+  });
+  var tip=rodCenters[ROD_SEG],tth=rodThetas[ROD_SEG];
+  if(rodTipCap)rodTipCap.position.set(0,tip.y,tip.z);
+  if(rodViewTip)rodViewTip.position.set(0,tip.y+Math.cos(tth)*.015,tip.z-Math.sin(tth)*.015);
+  if(rodSparkle)rodSparkle.position.set(0,tip.y,tip.z+.04);
+}
+function rodBlankMaterial(colorHex,gold){
+  return new THREE.MeshPhongMaterial({color:colorHex,shininess:gold?90:65,
+    specular:gold?0xffe9a8:0xa8c8d8,
+    emissive:gold?0x8a5a00:0x000000,emissiveIntensity:gold?.45:0});
+}
 function buildRodView(){
   rodView=new THREE.Group();
   var rodColor=RODS[S.rod].color;
-  rodBlankLow=cyl(.0158,.026,1.65,rodColor,0,.625,0,rodView,8);
-  rodBlankLow.castShadow=false;
-  rodUpper=new THREE.Group();rodUpper.position.y=1.45;rodView.add(rodUpper);
-  rodBlankUp=cyl(.0115,.0158,.68,rodColor,0,.34,0,rodUpper,8);
-  rodBlankUp.castShadow=false;
-  rodTipSeg=new THREE.Group();rodTipSeg.position.y=.66;rodUpper.add(rodTipSeg);
-  rodBlankTip=cyl(.008,.0115,.59,rodColor,0,.295,0,rodTipSeg,8);
-  rodBlankTip.castShadow=false;
-  var grip=cyl(.045,.05,.62,0x20262b,0,-.05,0,rodView,10);grip.castShadow=false;
+  /* blank único: tubo liso que curva por dentro (updateRodCurve) */
+  var geo=new THREE.BufferGeometry();
+  var vcount=(ROD_SEG+1)*ROD_RAD;
+  geo.setAttribute("position",new THREE.BufferAttribute(new Float32Array(vcount*3),3));
+  geo.setAttribute("normal",new THREE.BufferAttribute(new Float32Array(vcount*3),3));
+  var idx=[],i,j;
+  for(i=0;i<ROD_SEG;i++)for(j=0;j<ROD_RAD;j++){
+    var a=i*ROD_RAD+j,b=i*ROD_RAD+(j+1)%ROD_RAD,
+        c=(i+1)*ROD_RAD+j,d=(i+1)*ROD_RAD+(j+1)%ROD_RAD;
+    idx.push(a,c,b,b,c,d);
+  }
+  geo.setIndex(idx);
+  rodBlank=new THREE.Mesh(geo,rodBlankMaterial(rodColor,S.rod===4));
+  rodBlank.castShadow=false;rodBlank.receiveShadow=false;rodBlank.frustumCulled=false;
+  rodView.add(rodBlank);
+  rodTipCap=new THREE.Mesh(new THREE.SphereGeometry(.0085,14,10),rodBlank.material);
+  rodTipCap.castShadow=false;rodView.add(rodTipCap);
+  /* cabo liso + anelzinho metálico colado, sem relevo feio */
+  var grip=cyl(.043,.048,.62,0x20262b,0,-.05,0,rodView,20);grip.castShadow=false;
+  var collar=cyl(.030,.034,.07,0xc8d4dc,0,.30,0,rodView,20);collar.castShadow=false;
   rodReel=new THREE.Group();rodReel.position.set(0,.28,.1);rodView.add(rodReel);
-  var reelBody=cyl(.09,.09,.08,0x39434c,0,0,0,rodReel,14);
+  var reelBody=cyl(.09,.09,.08,0x39434c,0,0,0,rodReel,24);
   reelBody.rotation.x=Math.PI/2;reelBody.castShadow=false;
-  rodSpool=cyl(.068,.068,.1,LINES[S.line].color,0,0,0,rodReel,14);
+  rodSpool=cyl(.068,.068,.1,LINES[S.line].color,0,0,0,rodReel,24);
   rodSpool.rotation.x=Math.PI/2;rodSpool.castShadow=false;
   /* manivela do molinete: gira quando aperta pra enrolar */
   var crank=box(.035,.2,.03,0xf0a81e,0,.1,.07,rodReel);crank.castShadow=false;
-  var knob=cyl(.045,.045,.09,0x20262b,0,.21,.1,rodReel,10);
+  var knob=cyl(.045,.045,.09,0x20262b,0,.21,.1,rodReel,14);
   knob.rotation.x=Math.PI/2;knob.castShadow=false;
-  /* passadores (os de cima vao junto com a parte que quebra) */
-  [.8,1.35].forEach(function(y){
-    var ring=new THREE.Mesh(new THREE.TorusGeometry(.045-(y*.008),.006,6,14),mat(0xdcebf5));
-    ring.position.set(0,y,.035);rodView.add(ring);
-  });
-  [1.9].forEach(function(y){
-    var ring=new THREE.Mesh(new THREE.TorusGeometry(.045-(y*.008),.006,6,14),mat(0xdcebf5));
-    ring.position.set(0,y-1.45,.035);rodUpper.add(ring);
-  });
-  [2.4,2.72].forEach(function(y){
-    var ring=new THREE.Mesh(new THREE.TorusGeometry(.045-(y*.008),.006,6,14),mat(0xdcebf5));
-    ring.position.set(0,y-2.11,.035);rodTipSeg.add(ring);
-  });
-  /* TRINCAS: risquinhos escuros em zigue-zague na frente da vara, que vao
-     aparecendo conforme a durabilidade cai. Farpas saem quando ta feio. */
-  rodCracks=[];rodSplinters=[];
-  [.45,.8,1.1,1.35,1.65,1.95,2.25,2.5].forEach(function(y,ci){
-    var parent=y<1.45?rodView:(y<2.11?rodUpper:rodTipSeg);
-    var ly=y<1.45?y:(y<2.11?y-1.45:y-2.11);
-    var r=.026-(y+.2)/2.9*.018;
-    var crack=new THREE.Group();crack.position.set(0,ly,r+.004);parent.add(crack);
-    [[.02,-.13,.55],[-.02,0,-.55],[.015,.13,.5]].forEach(function(seg){
-      var s=box(.016,.17,.008,0x241407,seg[0],seg[1],0,crack);
-      s.rotation.z=seg[2];s.castShadow=false;s.receiveShadow=false;
-    });
-    crack.visible=false;rodCracks.push(crack);
-    if(ci%2===0){
-      var sp=new THREE.Mesh(new THREE.ConeGeometry(.009,.2,5),mat(0xd8b98a));
-      sp.position.set(.045,ly+.05,r+.01);sp.rotation.z=-.8;
-      sp.castShadow=false;parent.add(sp);
-      sp.visible=false;rodSplinters.push(sp);
-    }
+  /* passadores: argolinhas fininhas, deitadas e coladas na vara */
+  rodGuides=[];
+  [[.36,.027],[.55,.023],[.72,.019],[.87,.0155],[.985,.012]].forEach(function(gr){
+    var ringGeo=new THREE.TorusGeometry(gr[1],.0032,8,24);
+    ringGeo.rotateX(Math.PI/2); /* argola perpendicular à vara */
+    var ring=new THREE.Mesh(ringGeo,
+      new THREE.MeshPhongMaterial({color:0xdcebf5,shininess:80,specular:0xffffff}));
+    ring.castShadow=false;rodView.add(ring);
+    rodGuides.push({mesh:ring,s:gr[0],r:gr[1]});
   });
   /* brilho dourado da Vara Dourada (so aparece com ela na mao) */
   rodSparkle=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex(),color:0xffd34d,
     transparent:true,opacity:.6,depthWrite:false}));
-  rodSparkle.scale.set(.6,.6,1);rodSparkle.position.set(0,.05,.06);
-  rodSparkle.visible=false;rodTipSeg.add(rodSparkle);
+  rodSparkle.scale.set(.6,.6,1);
+  rodSparkle.visible=false;rodView.add(rodSparkle);
   /* sem maos/corpo: so a vara na tela, pra ver o peixe */
-  rodViewTip=new THREE.Object3D();rodViewTip.position.set(0,.61,0);rodTipSeg.add(rodViewTip);
+  rodViewTip=new THREE.Object3D();rodView.add(rodViewTip);
   rodView.position.set(.34,-.52,-1.05);rodView.scale.setScalar(.8);
   rodView.rotation.set(-.55,0,.2);
   rodView.visible=false;
   camera.add(rodView);
   scene.add(camera);
+  rodCurveBend=-1;updateRodCurve(0); /* nasce retinha e lisa */
   refreshRodWear(true);
 }
-/* mostra o desgaste na vara: trincas por estagio, cor desbotando e,
-   quebrada, a parte de cima pendurada */
+/* desgaste só na cor, bem de leve: nada de trinca/farpa em relevo e
+   nada de metade pendurada — a vara fica lisinha e reta sempre, o
+   aviso de quebrada é o botão/HUD */
 function refreshRodWear(force){
   if(!rodView)return;
   var pct=rodDurPct(),broken=rodBroken();
   var stage=broken?4:pct<=25?3:pct<=50?2:pct<=75?1:0;
   if(!force&&stage===rodWearStage&&S.rod===rodWearRod)return;
   rodWearStage=stage;rodWearRod=S.rod;
-  var showCracks=[0,2,5,8,8][stage];
-  rodCracks.forEach(function(c,i){c.visible=i<showCracks;});
-  rodSplinters.forEach(function(s){s.visible=stage>=3;});
-  if(rodUpper){
-    rodUpper.rotation.z=broken?-.95:0;
-    rodUpper.rotation.x=broken?.35:0;
-  }
-  if(rodTipSeg){
-    rodTipSeg.rotation.z=broken?-.4:0;
-    rodTipSeg.rotation.x=broken?.18:0;
-  }
   var base=new THREE.Color(RODS[S.rod].color);
-  var worn=base.clone().lerp(new THREE.Color(0x6b5a44),(1-pct/100)*.55);
-  if(S.rod===4&&!broken){
-    /* Vara Dourada: ouro brilhando, nao desbota */
-    var gold=new THREE.MeshLambertMaterial({color:0xf2c230,emissive:0x8a5a00,emissiveIntensity:.45});
-    if(rodBlankLow)rodBlankLow.material=gold;
-    if(rodBlankUp)rodBlankUp.material=gold;
-    if(rodBlankTip)rodBlankTip.material=gold;
-  }else{
-    if(rodBlankLow)rodBlankLow.material=mat(worn.getHex());
-    if(rodBlankUp)rodBlankUp.material=mat(worn.getHex());
-    if(rodBlankTip)rodBlankTip.material=mat(worn.getHex());
-  }
-  if(rodSparkle)rodSparkle.visible=(S.rod===4&&!broken);
+  var worn=base.clone().lerp(new THREE.Color(0x6b5a44),(1-pct/100)*.28);
+  if(broken)worn.lerp(new THREE.Color(0x777777),.45);
+  var gold=S.rod===4&&!broken;
+  var m=rodBlankMaterial(gold?0xf2c230:worn.getHex(),gold);
+  if(rodBlank)rodBlank.material=m;
+  if(rodTipCap)rodTipCap.material=m;
+  if(rodSparkle)rodSparkle.visible=gold;
   if(playerMesh&&playerMesh.userData.rodMesh)
     playerMesh.userData.rodMesh.material=mat(broken?0x777777:worn.getHex());
 }
@@ -3338,7 +3419,7 @@ function animateCharacter(mesh,phase,moving,act,t){
     /* pescando: braços pra frente segurando a vara */
     u.armL.rotation.x=-.85+Math.sin(t*2.2)*.04;
     u.armR.rotation.x=-.95+(act==="reeling"?Math.sin(t*14)*.09:Math.sin(t*2.2)*.04);
-    u.rod.rotation.x=act==="bite"?-1.5+Math.sin(t*16)*.08:(act==="reeling"?-1.38:-1.1);
+    u.rod.rotation.x=act==="bite"?-1.5+Math.sin(t*7)*.04:(act==="reeling"?-1.38:-1.1);
     u.rod.rotation.z=0;
   }
 }
@@ -3412,32 +3493,21 @@ function updateCamera(dt){
   camera.lookAt(look);
   rodView.visible=b>.3;          /* so a vara na tela */
   playerMesh.visible=b<.3;       /* corpo nunca fica na frente */
-  /* vara em primeira pessoa balança / ENVERGA: a metade de cima curva
-     (duas juntas) quando o peixe fisga e na briga — que nem de verdade,
-     sem sinalzinho vermelho. Beliscando = envergadinha; fisgou = a
-     ponta enverga de uma vez e fica tremendo/puxando: aí aperta pra
-     começar a enrolar a linha! */
+  /* vara em primeira pessoa: ENVERGA em curva lisa SÓ na fisgada
+     (bite) — é a envergada que avisa, sem sinalzinho. Começou a
+     enrolar a linha (reeling), ela volta retinha ao normal e fica
+     assim a briga toda. Esperando e lançando também fica normal. */
   if(rodView.visible){
-    var t=G.time,st=FISHING.state,bendTarget=0,bendRate=6;
-    if(st==="bite"){bendTarget=.95+Math.sin(t*16)*.07;bendRate=16;}
-    else if(st==="reeling"){bendTarget=.3+FISHING.tension/100*.7+(FISHING.pulling?.1:0);bendRate=9;}
-    else if(st==="waiting"&&FISHING.nibbleT>0){bendTarget=.24*Math.sin(Math.PI*(1-FISHING.nibbleT/.5));bendRate=12;}
-    else if(st==="charging")bendTarget=FISHING.power/100*.15;
-    else if(st==="casting")bendTarget=Math.sin(FISHING.castT*Math.PI)*.3;
-    else if(st==="jump")bendTarget=.35;
+    var t=G.time,st=FISHING.state,bendTarget=0,bendRate=9;
+    if(st==="bite"){bendTarget=.94+Math.sin(t*7)*.04;bendRate=12;}
     if(rodBroken())bendTarget=0;
     FISHING.rodBend=(FISHING.rodBend||0)+(bendTarget-(FISHING.rodBend||0))*Math.min(1,dt*bendRate);
-    var bend=Math.max(-.2,Math.min(1.1,FISHING.rodBend));
-    if(rodUpper&&rodTipSeg){
-      var broken=rodBroken();
-      rodUpper.rotation.x=(broken?.35:0)-bend*.52;
-      rodUpper.rotation.z=(broken?-.95:0)+bend*.12+Math.sin(t*23)*bend*.015;
-      rodTipSeg.rotation.x=(broken?.18:0)-bend*.55;
-      rodTipSeg.rotation.z=(broken?-.4:0)+bend*.08;
-    }
-    rodView.rotation.x=-.62-bend*.16+Math.sin(t*1.7)*.018;
-    rodView.rotation.z=.2+bend*.04+Math.sin(t*23)*bend*.02;
-    rodView.position.y=-.52+Math.sin(t*1.7)*.012-bend*.03;
+    if(bendTarget===0&&FISHING.rodBend<.01)FISHING.rodBend=0; /* voltou ao normal */
+    var bend=Math.max(0,Math.min(1.05,FISHING.rodBend));
+    updateRodCurve(bend);
+    rodView.rotation.x=-.62-bend*.05+Math.sin(t*1.7)*.018;
+    rodView.rotation.z=.2+Math.sin(t*1.7)*.006;
+    rodView.position.y=-.52+Math.sin(t*1.7)*.012-bend*.015;
     if(FISHING.state==="reeling"){
       var spin=FISHING.holding?13:(FISHING.pulling?-3.5:0);
       FISHING.reelRot=(FISHING.reelRot||0)+spin*dt;
@@ -3456,7 +3526,7 @@ function updateCamera(dt){
       rodView.updateWorldMatrix(true,false);
       rodView.localToWorld(tp);tp.project(camera);
       var ts=$("tensionSide");
-      ts.style.left=Math.min(window.innerWidth-34,(tp.x*.5+.5)*window.innerWidth)+"px";
+      ts.style.left=Math.min(window.innerWidth-34,(tp.x*.5+.5)*window.innerWidth+16)+"px";
       ts.style.top=((-tp.y*.5+.5)*window.innerHeight)+"px";
     }
   }
@@ -3467,7 +3537,7 @@ function updateCamera(dt){
 function enterFishing(){
   resetControls();
   cam.mode="first";
-  FISHING.state="idle";FISHING.holding=false;FISHING.pending=null;
+  FISHING.state="idle";FISHING.holding=false;FISHING.pending=null;FISHING.rodBend=0;updateRodCurve(0);
   FISHING.spot=nearestSpot(P.pos.x,P.pos.z);
   FISHING.lookPitch=0;
   /* encara o meio do lagao */
@@ -3483,7 +3553,7 @@ function enterFishing(){
   updateRacaoBtn();
   setFishAction(fishActionLabel(),"");
   hint(""); /* tela limpa pescando: sem letras no meio */
-  refreshRodWear(true); /* trincas da vara aparecem do jeito que ela ta */
+  refreshRodWear(true); /* cor da vara do jeito que ela ta */
   refreshHUD();
   sfx("click");
 }
@@ -3633,13 +3703,14 @@ function landBobber(){
   sendStateNow();
 }
 function startBite(){
-  /* FISGOU: nada de sinalzinho vermelho nem botão mudando — a ponta da
-     vara enverga metade dela (updateCamera) e a boia afunda. Aí aperta
-     o mesmo botão pra começar a enrolar a linha, que nem de verdade. */
+  /* FISGOU: nada de sinalzinho vermelho nem botão mudando — a metade
+     de cima da vara enverga em curva lisa (updateCamera) e a boia
+     afunda. Aperta o mesmo botão pra enrolar a linha e ela volta ao
+     normal, que nem de verdade. */
   FISHING.state="bite";FISHING.biteT=0;P.act="bite";
   hint("");
   sfx("bite");spawnSplash(P.bob,12);addRipple(P.bob);
-  if(navigator.vibrate)navigator.vibrate(120);
+  vibrate(120);
   sendStateNow();
 }
 function hookFish(){
@@ -3665,7 +3736,7 @@ function hookFish(){
   shadowTarget=null;
   hint("");
   sfx("hook");spawnSplash(P.bob,22);
-  if(navigator.vibrate)navigator.vibrate(60);
+  vibrate(60);
   /* peixe bem no FUNDO: invisivel fora do pulo, so a linha mostra ele */
   setCatchMesh(FISHING.fish);
   catchFishMesh.visible=false;
@@ -3706,7 +3777,7 @@ function escapeFish(reason){
   else{sfx("escape");toast("🐟 O peixe escapou… foi por pouco!",2600,{front:true});}
   if(reason==="snap"||reason==="late")warnRodWear();
   refreshHUD();saveGame();
-  if(navigator.vibrate)navigator.vibrate([40,40,40]);
+  vibrate([40,40,40]);
   sendStateNow();
 }
 /* o peixe sai da água PULANDO e se mostrando, antes da carta */
@@ -3737,7 +3808,7 @@ function startCatchJump(){
   sfx("splash");
   if(FISHING.isItem)setTimeout(function(){sfx("catch");},260);
   else setTimeout(function(){catchJingle(f.rar);},240); /* musiquinha radical! */
-  if(navigator.vibrate)navigator.vibrate([60,40,140]);
+  vibrate([60,40,140]);
   sendStateNow();
 }
 function updateCatchJump(dt){
@@ -3915,7 +3986,7 @@ function updateFishing(dt){
     if(FISHING.waitT>=FISHING.nibbleAt&&FISHING.nibbleAt>0){
       FISHING.nibbleAt=-1;FISHING.nibbleT=.5;sfx("nibble");addRipple(P.bob);
       bobberMesh.position.y-=.07;
-      /* beliscando: envergadinha na ponta + boia/ondinha, sem letra na tela */
+      /* beliscando: só boia/ondinha — a vara só enverga na fisgada */
     }
     if(Math.random()<dt*.5)addRipple(P.bob);
     if(FISHING.waitT>=FISHING.biteAt)startBite();
@@ -3958,7 +4029,7 @@ function updateFishing(dt){
     FISHING.progress=Math.max(0,Math.min(100,FISHING.progress));
     if(FISHING.tension>=99){
       FISHING.dangerT+=dt;
-      if(navigator.vibrate&&Math.random()<dt*8)navigator.vibrate(30);
+      if(Math.random()<dt*8)vibrate(30);
     }else FISHING.dangerT=Math.max(0,FISHING.dangerT-dt*2);
     /* DURABILIDADE: a vara desgasta na briga — mais com tensao alta, peixe
        forte puxando de volta e bicho grande (jacare/tubarao castigam muito).
@@ -3969,7 +4040,7 @@ function updateFishing(dt){
       (FISHING.pulling?1.45:1)*(FISHING.holding?1:.35)*
       (FISHING.tension>=99?2.2:1);
     S.rodDur[S.rod]=Math.max(0,S.rodDur[S.rod]-wearRate*dt);
-    refreshRodWear(); /* trincas aparecendo conforme desgasta */
+    refreshRodWear(); /* cor desbotando conforme desgasta */
     FISHING.wearSaveT=(FISHING.wearSaveT||0)-dt;
     if(FISHING.wearSaveT<=0){FISHING.wearSaveT=3;saveGame();}
     /* barrinha do lado da vara: verdinha ganhando, vermelha quase quebrando */
@@ -4633,6 +4704,7 @@ function enterMap(role,myIndex,roster){
   }
   $("menuScreen").classList.add("hidden");
   $("multiScreen").classList.add("hidden");
+  $("configScreen").classList.add("hidden");
   $("hud").classList.remove("hidden");
   $("menuBtns").classList.remove("hidden");
   $("joyBase").classList.remove("hidden");
@@ -4681,6 +4753,7 @@ function backToMenu(){
   $("racaoBtn").classList.add("hidden");
   $("baitChip").classList.add("hidden");
   $("multiScreen").classList.add("hidden");
+  $("configScreen").classList.add("hidden");
   $("menuScreen").classList.remove("hidden");
   hint("");
   P.pos.set(0,0,20);P.yaw=Math.PI;
@@ -4924,7 +4997,7 @@ function handleNetMessage(msg,peer){
    Código curtinho da sala, canais de mensagem (MQTT + canal 443 ntfy)
    e plano B com código grandão pelo WhatsApp (WebRTC direto).
    Um cria a sala e manda o código, o amigo digita e entra — o jogo
-   começa sozinho. Até 4 no automático, 2 no plano B. Os dois na V13. */
+   começa sozinho. Até 4 no automático, 2 no plano B. Os dois na V15. */
 var NET_VER=2;
 var MQTT_BROKERS=[
   ['eclipse','wss://mqtt.eclipseprojects.io:443/mqtt'], /* porta 443: iPhone/operadora aceitam */
@@ -5481,7 +5554,7 @@ function createRoom(){
   },6000);
   netTimer(function(){
     if(NET.token!==token||G.mode==='playing'||connectedPeers().length)return;
-    setStatus('hostStatus','⏳ Ninguém entrou ainda. Confere se o amigo tá na V13, no mesmo link. Se não achar, usa o botão do WhatsApp aqui embaixo 👇');
+    setStatus('hostStatus','⏳ Ninguém entrou ainda. Confere se o amigo tá na V15, no mesmo link. Se não achar, usa o botão do WhatsApp aqui embaixo 👇');
   },25000);
   netEvery(function(){
     if(NET.token!==token)return;
@@ -5539,7 +5612,7 @@ function joinRoom(code){
   },8000);
   netTimer(function(){
     if(NET.token===token&&!guestPeer().connected)
-      setStatus('joinStatus','⏳ Ainda procurando a sala '+code+'. Se o código é esse mesmo, ele tá certo: confere se seu amigo tá com a sala aberta, na V13, mesmo link. Se não achar, usa o botão do WhatsApp aqui embaixo 👇');
+      setStatus('joinStatus','⏳ Ainda procurando a sala '+code+'. Se o código é esse mesmo, ele tá certo: confere se seu amigo tá com a sala aberta, na V15, mesmo link. Se não achar, usa o botão do WhatsApp aqui embaixo 👇');
   },20000);
 }
 
@@ -5818,6 +5891,32 @@ function setupUI(){
       $(box).classList.toggle("hidden",box!==id);
     });
   }
+  $("btnSave").addEventListener("click",function(){
+    audio();saveGame();sfx("coin");
+    var b=this;b.textContent="✅ SALVO!";
+    setTimeout(function(){b.textContent="💾 SALVAR";},1500);
+  });
+  $("btnConfig").addEventListener("click",function(){
+    audio();refreshConfigUI();
+    $("menuScreen").classList.add("hidden");
+    $("configScreen").classList.remove("hidden");
+  });
+  $("btnConfigBack").addEventListener("click",function(){
+    audio();
+    $("configScreen").classList.add("hidden");
+    $("menuScreen").classList.remove("hidden");
+  });
+  $("vibOn").addEventListener("click",function(){
+    audio();S.vibrate=true;saveGame();refreshConfigUI();vibrate(60); /* sente que ligou */
+  });
+  $("vibOff").addEventListener("click",function(){
+    audio();S.vibrate=false;saveGame();refreshConfigUI();
+  });
+  document.querySelectorAll("[data-q]").forEach(function(b){
+    b.addEventListener("click",function(){
+      audio();S.quality=b.getAttribute("data-q");saveGame();applyQuality();refreshConfigUI();
+    });
+  });
   $("btnMulti").addEventListener("click",function(){
     audio();closeNet();
     $("menuScreen").classList.add("hidden");
@@ -5960,7 +6059,8 @@ setupInput();
 setupUI();
 refreshHUD();
 refreshRodColors();
-$("menuScreen").classList.remove("hidden");
+refreshConfigUI();
+/* menu so aparece depois da intro Zomaze (hideIntro) */
 requestAnimationFrame(frame);
 (function(){
   var p=0,iv=setInterval(function(){
@@ -5969,7 +6069,8 @@ requestAnimationFrame(frame);
     if(p>=100){clearInterval(iv);setTimeout(hideIntro,260);}
   },150);
   function hideIntro(){var el=$("intro");if(!el||el.classList.contains("hide"))return;
-    el.classList.add("hide");setTimeout(function(){el.style.display="none";},560);}
+    el.classList.add("hide");setTimeout(function(){el.style.display="none";},560);
+    if(G.mode==="menu")$("menuScreen").classList.remove("hidden"); /* intro -> menu */}
   $("intro").addEventListener("pointerdown",function(){clearInterval(iv);hideIntro();});
 })();
 </script>

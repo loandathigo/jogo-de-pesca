@@ -425,7 +425,7 @@
   <button id="exitFishBtn" class="hidden">🚶 Sair da pesca</button>
   <button id="racaoBtn" class="hidden">🍚 Jogar ração</button>
   <button id="actionBtn" class="hidden">🎣 PESCAR</button>
-  <div id="version">Versão V17.beta</div>
+  <div id="version">Versão V18.beta</div>
 
   <!-- MENU LIMPO: jogar / jogar com amigo / salvar / configuracao -->
   <div class="screen hidden" id="menuScreen">
@@ -467,7 +467,7 @@
       <h2 class="panelT">👥 MULTIPLAYER</h2>
       <p class="tagline">Jogue com seu amigo, cada um no seu celular!<br>
       <b>Um cria a sala</b> e manda o código curtinho. <b>O amigo digita o código</b> e entra — o jogo começa sozinho! ▶<br>
-      Os dois na <b>V17</b>, no mesmo link!<br>
+      Os dois na <b>V18</b>, no mesmo link!<br>
       📱 <b>iPhone e Android juntos funciona!</b> Abre o link no <b>Safari</b> (iPhone) ou <b>Chrome</b> (Android), não dentro do WhatsApp.</p>
       <div id="multiChoice">
         <button class="bigBtn" id="btnHost">🏠 CRIAR SALA</button>
@@ -619,14 +619,18 @@ var RARITY=[
 ];
 /* bichos do lagão: nome, raridade, peso kg, valor, força, cores.
    Raro pra cima = cor BRILHANTE (glow) e briga bem mais difícil.
-   type: fish | shark | gator | rainbow.  wgt = chance dentro da raridade. */
+   type: fish | shark | gator | rainbow | squid | giantsquid | kraken |
+   octopus | giantoctopus | crab | lobster | ray | turtle | sword | eel |
+   seahorse | whale (+ os feios da noite).  wgt = chance dentro da
+   raridade — os do OCEANO tem wgt maior: aparecem bastante, sem ser
+   raros demais. */
 function F(n,r,w0,w1,v,s,c,c2,type,wgt,night,day){
   return{name:n,rar:r,w0:w0,w1:w1,val:v,str:s,c:c,c2:c2,
          type:type||"fish",wgt:wgt||1,glow:r>=1||!!night,night:!!night,
          day:(day===undefined?-1:day)}; /* day 0-6: peixe do dia, so aparece naquele dia da semana */
 }
 var FISH=[
-  /* ---- COMUM (8) ---- */
+  /* ---- COMUM (8 do lagão + 7 do oceano) ---- */
   F("Lambari",0,.03,.25,6,1,"#c9d6df","#7fa3b8"),
   F("Piaba",0,.05,.4,8,1.2,"#d7e3ea","#8fb0c4"),
   F("Cará",0,.1,.6,10,1.6,"#a8b878","#64763e"),
@@ -635,7 +639,15 @@ var FISH=[
   F("Mandi",0,.2,1.5,15,2.1,"#9aa7b5","#5d6b7a"),
   F("Curimbatá",0,.4,2.5,20,2.5,"#b9c4c9","#77868e"),
   F("Sardinha de Lagoa",0,.04,.3,7,1.1,"#e8f2f7","#9fc6d8"),
-  /* ---- RARO (8) ---- */
+  /* do oceano, pequeninos e faceis — aparecem bastante */
+  F("Anchova",0,.05,.5,9,1.3,"#b8d4e2","#5e8aa8","fish",1.6),
+  F("Cavalinha",0,.1,.8,11,1.5,"#7ab8c8","#2e6b7d","fish",1.6),
+  F("Tainha",0,.2,1.6,15,2,"#c8d4d8","#7d8f96","fish",1.5),
+  F("Pescada",0,.2,1.4,14,1.9,"#e2d8c8","#a89878","fish",1.5),
+  F("Linguado",0,.2,1.8,17,1.8,"#b8a888","#7d6b4a","fish",1.4),
+  F("Lula",0,.1,1.2,18,2.3,"#f2a7c8","#c25e8a","squid",1.7),
+  F("Caranguejo",0,.1,.9,16,1.7,"#e86a4a","#a83a24","crab",1.6),
+  /* ---- RARO (8 do lagão + 7 do oceano) ---- */
   F("Bagre",1,.5,3.5,34,3.4,"#8fa8c8","#4a6b9a"),
   F("Traíra",1,.6,4,46,4.4,"#9cc24a","#5c7d2e"),
   F("Matrinxã",1,.5,2.8,42,4.2,"#e8f4ff","#5ea8d8"),
@@ -644,21 +656,37 @@ var FISH=[
   F("Tambaqui",1,1.5,9,78,5.2,"#c2d86b","#7d9c3e"),
   F("Corvina",1,.6,4.5,58,4.7,"#ffe9a8","#d8a83b"),
   F("Jundiá",1,.8,6,66,5,"#a8c8ff","#5e7dd8"),
-  /* ---- ÉPICO (8) — cores brilhantes, briga dura ---- */
-  F("Tucunaré",2,1.2,7,140,6.4,"#39e6a3","#f2c230"),
-  F("Dourado",2,1,8,165,7,"#ffd93b","#ff8a1e"),
-  F("Pintado",2,2.5,16,215,7.6,"#e8eef2","#3d454f"),
-  F("Pirarara",2,2,14,240,7.9,"#ffb03a","#e83a2e"),
-  F("Aruanã Prateada",2,.8,5,260,7.4,"#f4f8ff","#ff9ec7"),
-  F("Cachara",2,2,15,225,7.7,"#cfe8ff","#4a6b8a"),
-  F("Surubim",2,2.5,18,250,8.1,"#ffe9a8","#8a6d3b"),
-  F("Peixe Azulão",2,.6,4,230,7.2,"#2ec4ff","#2743c9"),
-  /* ---- LENDÁRIO (5) — os mais difíceis do lagão ---- */
-  F("Jaú",3,5,35,540,8.6,"#a88a68","#554636","fish",.7),
-  F("Pirarucu Vermelho",3,8,60,760,8.8,"#ff5e4d","#a81e1e","fish",.55),
-  F("Jacaré",3,6,45,900,9,"#3e9c4a","#1e5c2e","gator",.55),
-  F("Tubarão do Lago",3,10,80,1150,9.4,"#9fc6d8","#f4f8ff","shark",.5),
-  F("Peixe Arco-Íris",3,1,9,1500,7.6,"#ff5e8a","#2ec4ff","rainbow",.45),
+  F("Atum",1,2,18,95,5.6,"#3a7ab8","#1e4a7d","fish",1.5),
+  F("Salmão",1,.8,6,88,5.2,"#ff9a7a","#c25e4a","fish",1.5),
+  F("Bacalhau",1,1,10,82,5,"#a8b89a","#64765a","fish",1.4),
+  F("Robalo",1,.8,8,92,5.4,"#c8d8e2","#5e7d8f","fish",1.5),
+  F("Polvo",1,.5,4,98,4.9,"#e87a5e","#a83a2e","octopus",1.6),
+  F("Lagosta",1,.3,2.5,105,4.6,"#d84a3a","#8f2418","lobster",1.5),
+  F("Cavalo-Marinho",1,.02,.15,75,1.6,"#ffd34d","#e08a2e","seahorse",1.3),
+  /* ---- ÉPICO (8 do lagão + 5 do oceano) — cores brilhantes, briga dura ---- */
+  F("Tucunaré",2,1.2,7,140,6.7,"#39e6a3","#f2c230"),
+  F("Dourado",2,1,8,165,7.3,"#ffd93b","#ff8a1e"),
+  F("Pintado",2,2.5,16,215,7.9,"#e8eef2","#3d454f"),
+  F("Pirarara",2,2,14,240,8.2,"#ffb03a","#e83a2e"),
+  F("Aruanã Prateada",2,.8,5,260,7.7,"#f4f8ff","#ff9ec7"),
+  F("Cachara",2,2,15,225,8,"#cfe8ff","#4a6b8a"),
+  F("Surubim",2,2.5,18,250,8.4,"#ffe9a8","#8a6d3b"),
+  F("Peixe Azulão",2,.6,4,230,7.5,"#2ec4ff","#2743c9"),
+  F("Peixe-Espada",2,8,60,420,8.3,"#2e5aa8","#16294d","sword",1.2),
+  F("Arraia",2,3,30,380,7.9,"#8a7ab8","#4a3a7d","ray",1.2),
+  F("Moreia",2,1,12,350,8,"#3a9c6b","#1e5c3a","eel",1.2),
+  F("Tartaruga Marinha",2,10,90,460,7.6,"#4a9c5e","#2e6b3a","turtle",1.2),
+  F("Polvo Gigante",2,5,40,480,8.4,"#c25e8a","#6b2a4a","giantoctopus",1.2),
+  /* ---- LENDÁRIO (5 do lagão + 4 do oceano) — os mais difíceis ---- */
+  F("Jaú",3,5,35,540,9,"#a88a68","#554636","fish",.7),
+  F("Pirarucu Vermelho",3,8,60,760,9.2,"#ff5e4d","#a81e1e","fish",.55),
+  F("Jacaré",3,6,45,900,9.4,"#3e9c4a","#1e5c2e","gator",.55),
+  F("Tubarão do Lago",3,10,80,1150,9.8,"#9fc6d8","#f4f8ff","shark",.5),
+  F("Peixe Arco-Íris",3,1,9,1500,7.9,"#ff5e8a","#2ec4ff","rainbow",.45),
+  F("Tubarão-Branco",3,30,300,1800,10.2,"#a8bcc8","#5e7d8f","shark",.55),
+  F("Baleia Azul",3,200,1500,2600,10.4,"#4a7ab8","#2e4a7d","whale",.45),
+  F("Lula Gigante",3,20,180,2200,10.3,"#c23b5e","#6b1e3a","giantsquid",.6,true),
+  F("Kraken",3,80,400,5000,10.8,"#7a2ec9","#3a1266","kraken",.4),
   /* ---- PEIXE DO DIA ☀️: um pra cada dia da semana, SÓ aparece no dia dele ---- */
   F("Peixe do Sol Nascente",2,.8,4.5,380,7,"#ffb03a","#ff5e4d","fish",.9,false,0),
   F("Peixe Estrela Azul",2,.6,3.5,340,6.8,"#2ec4ff","#2743c9","fish",.9,false,1),
@@ -673,11 +701,12 @@ var FISH=[
   F("Peixe-Bolha",1,.4,2.5,85,3.2,"#f2a7b8","#d87a92","blob",.9,true),
   F("Peixe-Morcego",1,.3,1.8,95,3.8,"#c9a37a","#e8322a","batfish",.9,true),
   F("Peixe-Olho-de-Barril",1,.3,1.6,110,3.6,"#3a5a4a","#7dff9a","barrel",.85,true),
-  F("Peixe-Víbora",2,.4,2.2,300,6.8,"#2a3444","#8fb8cc","viper",.8,true),
-  F("Enguia-Pelicano",2,.8,4,340,7,"#4a3a5e","#c77dff","pelican",.75,true),
-  F("Peixe-Dragão Negro",2,.5,2.8,390,7.5,"#14181f","#ff5e4d","dragon",.7,true),
-  F("Tubarão-Duende",3,6,45,1100,9,"#d8a7a0","#f4e8e2","goblin",.5,true),
-  F("Peixe do Demônio",3,3,25,1400,9.2,"#1c2438","#7dfcff","demon",.5,true)
+  F("Peixe-Víbora",2,.4,2.2,300,7.1,"#2a3444","#8fb8cc","viper",.8,true),
+  F("Enguia-Pelicano",2,.8,4,340,7.3,"#4a3a5e","#c77dff","pelican",.75,true),
+  F("Peixe-Dragão Negro",2,.5,2.8,390,7.8,"#14181f","#ff5e4d","dragon",.7,true),
+  F("Lula-Vampira",2,.3,2.5,400,7.8,"#5e2a4a","#ff5e4d","squid",1.1,true),
+  F("Tubarão-Duende",3,6,45,1100,9.4,"#d8a7a0","#f4e8e2","goblin",.5,true),
+  F("Peixe do Demônio",3,3,25,1400,9.6,"#1c2438","#7dfcff","demon",.5,true)
 ];
 var ITEMS=[
   {name:"Bota Velha",icon:"🥾",val:2,rar:0,w:30},
@@ -688,14 +717,14 @@ var ITEMS=[
 ];
 /* varas: começa com a varinha ruim, compra melhores na loja.
    TODAS tem durabilidade (dur): desgasta na briga, vai trincando e quebra.
-   A de bambu e bem baratinha (outra nova por 15) e a mais fraca: com
+   A de bambu e bem baratinha (outra nova por 30) e a mais fraca: com
    jacare/peixe grande ela trinca e quebra bem mais facil. */
 var RODS=[
-  {name:"Varinha de Bambu",icon:"🎋",price:15,  desc:"Bem baratinha e fraquinha: trinca e quebra fácil com peixe grande e jacaré! Outra nova por só 15 🪙.",reel:1,  tension:1,   cast:1,  luck:0,   color:0x9a7b4f,dur:75, wear:1},
-  {name:"Vara de Fibra",   icon:"🎣",price:150, desc:"Puxa mais rápido, aguenta mais tensão e dura bem mais que a de bambu.",    reel:1.35,tension:.85,cast:1.12,luck:.15,color:0x2e7ab8,dur:140,wear:.55},
-  {name:"Vara de Carbono", icon:"🎣",price:450, desc:"Leve e forte: lança longe, briga bem e demora pra trincar.",     reel:1.7, tension:.7, cast:1.25,luck:.35,color:0x333a42,dur:240,wear:.38},
-  {name:"Vara Profissional",icon:"🏆",price:1000,desc:"De pescador profissional. Peixe grande vem e a vara aguenta!",reel:2.1, tension:.55,cast:1.4, luck:.6, color:0xc23b3b,dur:380,wear:.26},
-  {name:"Vara Dourada",    icon:"👑",price:2500,desc:"👑 A vara dos sonhos! Compra com as moedas dos peixes raros: brilha dourada, atrai os peixes mais raros, puxa rapidão e quase não desgasta.",reel:2.6,tension:.42,cast:1.55,luck:1,color:0xf2c230,dur:600,wear:.16}
+  {name:"Varinha de Bambu",icon:"🎋",price:30,  desc:"Bem baratinha e fraquinha: trinca e quebra fácil com peixe grande e jacaré! Outra nova por só 30 🪙.",reel:1,  tension:1,   cast:1,  luck:0,   color:0x9a7b4f,dur:75, wear:1},
+  {name:"Vara de Fibra",   icon:"🎣",price:350, desc:"Puxa mais rápido, aguenta mais tensão e dura bem mais que a de bambu.",    reel:1.35,tension:.85,cast:1.12,luck:.15,color:0x2e7ab8,dur:140,wear:.55},
+  {name:"Vara de Carbono", icon:"🎣",price:900, desc:"Leve e forte: lança longe, briga bem e demora pra trincar.",     reel:1.7, tension:.7, cast:1.25,luck:.35,color:0x333a42,dur:240,wear:.38},
+  {name:"Vara Profissional",icon:"🏆",price:2200,desc:"De pescador profissional. Peixe grande vem e a vara aguenta!",reel:2.1, tension:.55,cast:1.4, luck:.6, color:0xc23b3b,dur:380,wear:.26},
+  {name:"Vara Dourada",    icon:"👑",price:6000,desc:"👑 A vara dos sonhos! Junta as moedas dos peixes raros: brilha dourada, atrai os peixes mais raros, puxa rapidão, quase não desgasta — é ela que encara até o KRAKEN! 🦑",reel:2.6,tension:.42,cast:1.55,luck:1,color:0xf2c230,dur:600,wear:.16}
 ];
 /* iscas: minhoca é grátis e infinita; as outras gastam por lançamento */
 var BAITS=[
@@ -1538,6 +1567,121 @@ function fishArtSVG(f,size){
         :'')
       +'</svg>';
   }
+  if(f.type==="squid"||f.type==="giantsquid"||f.type==="kraken"){ /* lula / lula gigante / KRAKEN */
+    var kr=f.type==="kraken";
+    var tent="";
+    for(var ti2=0;ti2<6;ti2++){
+      var ty=26+ti2*12;
+      tent+='<path d="M118 '+ty+' Q150 '+(ty-8)+' 168 '+ty+' Q184 '+(ty+7)+' 196 '+(ty-3)+'" stroke="'+f.c2+'" stroke-width="'+(kr?9:7)+'" fill="none" stroke-linecap="round"/>';
+    }
+    return head
+      +tent
+      +'<path d="M118 38 Q152 30 182 44 M118 72 Q152 82 182 68" stroke="'+f.c+'" stroke-width="'+(kr?10:8)+'" fill="none" stroke-linecap="round"/>'
+      +'<path d="M14 55 Q30 22 74 18 Q112 16 122 42 Q128 55 122 68 Q112 94 74 92 Q30 88 14 55Z" fill="'+f.c+'"/>'
+      +'<path d="M22 30 Q8 18 6 34 Q16 44 28 42Z M22 80 Q8 92 6 76 Q16 66 28 68Z" fill="'+f.c2+'"/>'
+      +'<path d="M44 24 Q38 55 44 86 M66 20 Q60 55 66 90" stroke="'+f.c2+'" stroke-width="4" fill="none" opacity=".65"/>'
+      +(kr?'<path d="M34 22 l6-14 7 13 7-15 7 14 7-13 6 12" stroke="'+f.c2+'" stroke-width="6" fill="none" stroke-linejoin="round"/>':'')
+      +'<circle cx="104" cy="44" r="'+(kr?9:8)+'" fill="#fff"/><circle cx="106" cy="44" r="'+(kr?5:4.4)+'" fill="'+(kr?"#e8322a":"#10222e")+'"/>'
+      +'<circle cx="104" cy="68" r="'+(kr?9:8)+'" fill="#fff"/><circle cx="106" cy="68" r="'+(kr?5:4.4)+'" fill="'+(kr?"#e8322a":"#10222e")+'"/>'
+      +(kr?'<circle cx="58" cy="40" r="4" fill="#e9dcff"/><circle cx="80" cy="66" r="4" fill="#e9dcff"/><circle cx="52" cy="70" r="3.4" fill="#e9dcff"/>':'')
+      +'</svg>';
+  }
+  if(f.type==="octopus"||f.type==="giantoctopus"){ /* polvo / polvo gigante */
+    var ot="";
+    for(var oi=0;oi<6;oi++){
+      var ox=44+oi*22;
+      ot+='<path d="M'+ox+' 78 Q'+(ox-10)+' 96 '+(ox+2)+' 104 Q'+(ox+12)+' 98 '+(ox+8)+' 84" stroke="'+f.c2+'" stroke-width="11" fill="none" stroke-linecap="round"/>';
+    }
+    return head+ot
+      +'<path d="M38 82 Q30 30 72 14 Q100 4 128 14 Q170 30 162 82 Q100 96 38 82Z" fill="'+f.c+'"/>'
+      +'<circle cx="66" cy="34" r="7" fill="'+f.c2+'" opacity=".55"/><circle cx="122" cy="26" r="9" fill="'+f.c2+'" opacity=".55"/><circle cx="140" cy="52" r="6" fill="'+f.c2+'" opacity=".55"/>'
+      +'<circle cx="78" cy="58" r="9" fill="#fff"/><circle cx="79" cy="58" r="4.6" fill="#10222e"/><circle cx="81" cy="55" r="1.8" fill="#fff"/>'
+      +'<circle cx="122" cy="58" r="9" fill="#fff"/><circle cx="123" cy="58" r="4.6" fill="#10222e"/><circle cx="125" cy="55" r="1.8" fill="#fff"/>'
+      +'<path d="M90 76 Q100 83 110 76" stroke="'+f.c2+'" stroke-width="4" fill="none" stroke-linecap="round"/></svg>';
+  }
+  if(f.type==="crab"){ /* caranguejo */
+    return head
+      +'<path d="M52 74 L26 92 M56 84 L34 102 M148 74 L174 92 M144 84 L166 102" stroke="'+f.c2+'" stroke-width="9" fill="none" stroke-linecap="round"/>'
+      +'<path d="M58 52 Q30 44 22 24 M142 52 Q170 44 178 24" stroke="'+f.c2+'" stroke-width="11" fill="none" stroke-linecap="round"/>'
+      +'<circle cx="22" cy="20" r="15" fill="'+f.c+'"/><path d="M22 20 L10 8 M22 20 L34 8" stroke="'+f.c2+'" stroke-width="7" stroke-linecap="round"/>'
+      +'<circle cx="178" cy="20" r="15" fill="'+f.c+'"/><path d="M178 20 L166 8 M178 20 L190 8" stroke="'+f.c2+'" stroke-width="7" stroke-linecap="round"/>'
+      +'<ellipse cx="100" cy="64" rx="52" ry="32" fill="'+f.c+'"/>'
+      +'<path d="M62 48 Q100 36 138 48" stroke="'+f.c2+'" stroke-width="5" fill="none" opacity=".7"/>'
+      +'<path d="M88 36 L86 22 M112 36 L114 22" stroke="'+f.c2+'" stroke-width="6" stroke-linecap="round"/>'
+      +'<circle cx="86" cy="19" r="7" fill="#fff"/><circle cx="86" cy="19" r="3.4" fill="#10222e"/>'
+      +'<circle cx="114" cy="19" r="7" fill="#fff"/><circle cx="114" cy="19" r="3.4" fill="#10222e"/>'
+      +'<path d="M88 72 Q100 79 112 72" stroke="'+f.c2+'" stroke-width="4" fill="none" stroke-linecap="round"/></svg>';
+  }
+  if(f.type==="lobster"){ /* lagosta */
+    return head
+      +'<path d="M52 44 Q26 22 8 20 M52 52 Q24 44 6 52" stroke="'+f.c2+'" stroke-width="4.5" fill="none" stroke-linecap="round"/>'
+      +'<path d="M70 78 L52 98 M92 82 L80 102 M114 82 L108 102" stroke="'+f.c2+'" stroke-width="8" fill="none" stroke-linecap="round"/>'
+      +'<circle cx="46" cy="34" r="17" fill="'+f.c+'"/><path d="M46 34 L30 20 M46 34 L58 16" stroke="'+f.c2+'" stroke-width="8" stroke-linecap="round"/>'
+      +'<circle cx="52" cy="76" r="14" fill="'+f.c+'"/><path d="M52 76 L36 88 M52 76 L44 94" stroke="'+f.c2+'" stroke-width="7" stroke-linecap="round"/>'
+      +'<path d="M56 40 Q96 28 132 42 L132 72 Q96 86 56 74Z" fill="'+f.c+'"/>'
+      +'<path d="M132 44 L158 38 L158 74 L132 70Z M158 40 L182 30 L186 56 L182 82 L158 72Z" fill="'+f.c2+'"/>'
+      +'<path d="M84 34 L84 80 M108 34 L108 80" stroke="'+f.c2+'" stroke-width="5" opacity=".75"/>'
+      +'<circle cx="68" cy="50" r="6" fill="#10222e"/><circle cx="70" cy="47.5" r="2" fill="#fff"/></svg>';
+  }
+  if(f.type==="ray"){ /* arraia voando na agua */
+    return head
+      +'<path d="M150 58 Q178 52 198 62" stroke="'+f.c2+'" stroke-width="5" fill="none" stroke-linecap="round"/>'
+      +'<path d="M18 62 Q44 22 92 30 Q140 24 158 52 Q140 84 92 84 Q42 90 18 62Z" fill="'+f.c+'"/>'
+      +'<path d="M30 64 Q84 46 146 54" stroke="'+f.c2+'" stroke-width="5" fill="none" opacity=".7"/>'
+      +'<circle cx="70" cy="48" r="5" fill="#e9e2ff"/><circle cx="102" cy="42" r="4" fill="#e9e2ff"/><circle cx="118" cy="62" r="4.6" fill="#e9e2ff"/><circle cx="84" cy="68" r="3.6" fill="#e9e2ff"/>'
+      +'<circle cx="44" cy="52" r="6" fill="#10222e"/><circle cx="46" cy="49.5" r="2" fill="#fff"/></svg>';
+  }
+  if(f.type==="turtle"){ /* tartaruga marinha */
+    return head
+      +'<path d="M52 84 L34 102 M138 84 L154 100" stroke="'+f.c2+'" stroke-width="13" fill="none" stroke-linecap="round"/>'
+      +'<circle cx="176" cy="56" r="17" fill="'+f.c+'"/>'
+      +'<circle cx="182" cy="50" r="4.6" fill="#10222e"/><circle cx="184" cy="48" r="1.7" fill="#fff"/>'
+      +'<path d="M182 64 Q188 68 193 63" stroke="'+f.c2+'" stroke-width="3.4" fill="none" stroke-linecap="round"/>'
+      +'<path d="M30 78 Q36 30 96 26 Q152 28 160 74 Q96 92 30 78Z" fill="'+f.c2+'"/>'
+      +'<path d="M48 72 Q54 40 96 37 Q138 39 144 70 Q96 82 48 72Z" fill="'+f.c+'"/>'
+      +'<path d="M72 42 L72 74 M96 38 L96 78 M120 42 L120 74 M54 58 L140 58" stroke="'+f.c2+'" stroke-width="4" opacity=".8"/>'
+      +'<ellipse cx="96" cy="84" rx="58" ry="10" fill="#e8e4c8"/></svg>';
+  }
+  if(f.type==="sword"){ /* peixe-espada */
+    return head
+      +'<path d="M148 55 L194 22 Q186 55 194 88Z" fill="'+f.c2+'"/>'
+      +'<path d="M84 26 Q96 2 116 16 Q100 28 84 26Z" fill="'+f.c2+'"/>'
+      +'<path d="M34 55 Q70 26 128 34 Q152 40 154 55 Q152 70 128 76 Q70 84 34 55Z" fill="'+f.c+'"/>'
+      +'<path d="M36 62 Q90 76 148 62 Q96 86 48 72Z" fill="#dfeaf4"/>'
+      +'<path d="M4 52 L38 54 L38 59 L6 60Z" fill="#8fa8bc"/>'
+      +'<circle cx="52" cy="48" r="6" fill="#10222e"/><circle cx="54" cy="45.5" r="2" fill="#fff"/></svg>';
+  }
+  if(f.type==="eel"){ /* moreia */
+    return head
+      +'<path d="M196 34 Q160 66 128 44 Q96 22 66 46 Q44 62 30 54" stroke="'+f.c+'" stroke-width="27" fill="none" stroke-linecap="round"/>'
+      +'<path d="M196 30 Q162 58 130 38 Q98 18 68 40" stroke="'+f.c2+'" stroke-width="8" fill="none" opacity=".8"/>'
+      +'<circle cx="150" cy="52" r="4" fill="'+f.c2+'"/><circle cx="108" cy="36" r="4" fill="'+f.c2+'"/><circle cx="76" cy="50" r="3.4" fill="'+f.c2+'"/>'
+      +'<path d="M14 46 Q30 38 40 48 Q38 64 24 66 Q10 62 14 46Z" fill="'+f.c+'"/>'
+      +'<path d="M16 58 l4 9 4-8 4 9 4-8" stroke="#fff" stroke-width="3.4" fill="none"/>'
+      +'<circle cx="30" cy="48" r="4.6" fill="#ffd34d"/><circle cx="30" cy="48" r="2" fill="#10222e"/></svg>';
+  }
+  if(f.type==="seahorse"){ /* cavalo-marinho */
+    return head
+      +'<path d="M96 96 Q70 100 72 82 Q74 68 92 70" stroke="'+f.c2+'" stroke-width="13" fill="none" stroke-linecap="round"/>'
+      +'<path d="M104 24 Q88 48 96 72 Q100 88 92 96" stroke="'+f.c+'" stroke-width="30" fill="none" stroke-linecap="round"/>'
+      +'<ellipse cx="104" cy="66" rx="19" ry="24" fill="'+f.c+'"/>'
+      +'<path d="M88 52 Q104 58 120 52 M88 68 Q104 74 120 68 M92 84 Q104 89 116 84" stroke="'+f.c2+'" stroke-width="4" fill="none" opacity=".8"/>'
+      +'<circle cx="108" cy="22" r="17" fill="'+f.c+'"/>'
+      +'<path d="M120 20 L156 24 L156 31 L120 30Z" fill="'+f.c2+'"/>'
+      +'<path d="M96 10 l4-9 5 8 6-9 4 9" stroke="'+f.c2+'" stroke-width="5" fill="none" stroke-linejoin="round"/>'
+      +'<path d="M84 44 Q62 36 58 54 Q72 64 86 58Z" fill="'+f.c2+'" opacity=".9"/>'
+      +'<circle cx="112" cy="20" r="5" fill="#10222e"/><circle cx="114" cy="17.5" r="1.8" fill="#fff"/></svg>';
+  }
+  if(f.type==="whale"){ /* baleia azul */
+    return head
+      +'<path d="M152 52 L192 28 Q186 52 196 76 Q172 70 152 62Z" fill="'+f.c2+'"/>'
+      +'<path d="M14 60 Q30 28 92 26 Q144 26 158 48 Q162 66 140 78 Q76 94 34 82 Q16 76 14 60Z" fill="'+f.c+'"/>'
+      +'<path d="M24 72 Q84 88 148 66 Q96 92 40 84Z" fill="#dfeaf4"/>'
+      +'<path d="M84 80 Q96 100 116 90 Q100 76 84 80Z" fill="'+f.c2+'"/>'
+      +'<path d="M30 66 Q52 74 76 70" stroke="'+f.c2+'" stroke-width="4" fill="none"/>'
+      +'<circle cx="44" cy="54" r="5.4" fill="#10222e"/><circle cx="46" cy="51.5" r="1.9" fill="#fff"/>'
+      +'<path d="M52 24 Q48 10 40 6 M60 24 Q60 8 54 2 M68 25 Q72 10 80 6" stroke="#9fd4e8" stroke-width="4.5" fill="none" stroke-linecap="round"/></svg>';
+  }
   var bodyPath="M20 55 Q36 25 82 17 Q128 11 154 33 Q167 44 165 55 Q167 66 154 77 Q128 99 82 93 Q36 85 20 55Z";
   return head
     +'<defs><linearGradient id="'+id+'" x1="0" y1="0" x2="0" y2="1">'
@@ -1738,7 +1882,7 @@ var SHOPS={
 var SPOTS=[
   {name:"Deque Sul",icon:"🪵",ang:Math.PI/2,luck:.1,tip:"O deque de madeira, bom pra começar!"},
   {name:"Prainha",icon:"🏖️",ang:Math.PI/4,luck:0,tip:"Água rasinha, peixe comum vem fácil."},
-  {name:"Pedra do Tubarão",icon:"🦈",ang:0,luck:.15,fav:"shark",tip:"Dizem que o tubarão passa por aqui! 🦈"},
+  {name:"Pedra do Tubarão",icon:"🦈",ang:0,luck:.15,fav:["shark","kraken","giantsquid"],tip:"Tubarão passa por aqui… e dizem que o KRAKEN também! 🦑"},
   {name:"Sombra da Árvore",icon:"🌳",ang:-Math.PI/4,luck:.3,favRar:2,tip:"Peixe épico gosta dessa sombra brilhante!"},
   {name:"Cachoeirinha",icon:"🌈",ang:-Math.PI/2,luck:.2,fav:"rainbow",tip:"Perto do arco-íris… o Peixe Arco-Íris mora aqui! 🌈"},
   {name:"Juncos do Jacaré",icon:"🐊",ang:-3*Math.PI/4,luck:.15,fav:"gator",tip:"Cuidado: jacaré se esconde nos juncos! 🐊"},
@@ -2843,6 +2987,295 @@ function buildGoblinMesh(){ /* tubarão-duende: focinho comprido */
   g.userData.tail=tail;
   return g;
 }
+/* ---- bichos do oceano: lula, polvo, caranguejo, lagosta e cia ---- */
+function tentacle(matC,len,rad,from,dir,parent){
+  var t=new THREE.Mesh(new THREE.ConeGeometry(rad,len,7),matC);
+  var d=dir.clone().normalize();
+  t.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d);
+  t.position.copy(from).addScaledVector(d,len/2);
+  t.castShadow=true;parent.add(t);return t;
+}
+function buildSquidMesh(c,c2,kraken){ /* lula comum, gigante e o KRAKEN */
+  var g=new THREE.Group();
+  var bodyM=glowMat(c,kraken?2:1),darkM=glowMat(c2,1);
+  var mantle=new THREE.Mesh(new THREE.ConeGeometry(.36,1.2,14),bodyM);
+  mantle.rotation.z=Math.PI/2;mantle.scale.z=.78;mantle.position.x=-.5;
+  mantle.castShadow=true;g.add(mantle);
+  var bulb=new THREE.Mesh(new THREE.SphereGeometry(.37,16,12),bodyM);
+  bulb.scale.set(1.25,.92,.78);bulb.position.x=-.08;bulb.castShadow=true;g.add(bulb);
+  [-1,1].forEach(function(s){ /* nadadeirinhas na pontinha */
+    var fin=new THREE.Mesh(new THREE.ConeGeometry(.2,.45,4),darkM);
+    fin.scale.z=.25;fin.position.set(-1.02,.08,.24*s);fin.rotation.x=s*1.15;g.add(fin);
+    var eye=new THREE.Mesh(new THREE.SphereGeometry(kraken?.105:.09,10,8),
+      kraken?new THREE.MeshBasicMaterial({color:0xff3b30}):mat(0x10222e));
+    eye.position.set(.34,.1,.27*s);g.add(eye);
+    var shine=new THREE.Mesh(new THREE.SphereGeometry(.03,6,5),
+      new THREE.MeshBasicMaterial({color:0xffffff}));
+    shine.position.set(.4,.16,.33*s);g.add(shine);
+  });
+  var head=new THREE.Mesh(new THREE.SphereGeometry(.3,14,11),bodyM);
+  head.scale.set(1,.92,.88);head.position.x=.36;head.castShadow=true;g.add(head);
+  var tents=new THREE.Group();g.add(tents);
+  for(var i=0;i<8;i++){ /* 8 tentaculos curtinhos */
+    var a=i/8*Math.PI*2;
+    tentacle(darkM,.85,.05,new THREE.Vector3(.55,Math.cos(a)*.15,Math.sin(a)*.15),
+      new THREE.Vector3(1,Math.cos(a)*.5,Math.sin(a)*.5),tents);
+  }
+  [-1,1].forEach(function(s){ /* 2 tentaculos compridos com maozinha */
+    var from=new THREE.Vector3(.55,.14*s,.1*s);
+    var dir=new THREE.Vector3(1,.34*s,.22*s);
+    tentacle(bodyM,1.35,.038,from,dir,tents);
+    var club=new THREE.Mesh(new THREE.SphereGeometry(.09,9,7),darkM);
+    club.scale.set(1.6,.8,.8);
+    club.position.copy(from).addScaledVector(dir.clone().normalize(),1.38);
+    tents.add(club);
+  });
+  if(kraken){ /* espinhos nas costas + brilho roxo de lenda */
+    for(var sp=0;sp<5;sp++){
+      var spike=new THREE.Mesh(new THREE.ConeGeometry(.09,.34,5),darkM);
+      spike.position.set(.18-sp*.3,.36-sp*.045,0);spike.rotation.z=.3;g.add(spike);
+    }
+    var halo=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex(),color:0x9a5cff,
+      transparent:true,opacity:.5,blending:THREE.AdditiveBlending,depthWrite:false}));
+    halo.scale.set(3.4,3.4,1);g.add(halo);
+  }
+  g.userData.tail=tents;
+  return g;
+}
+function buildOctopusMesh(c,c2){ /* polvo (e o gigante, maior na escala) */
+  var g=new THREE.Group();
+  var bodyM=glowMat(c,1),darkM=glowMat(c2,1);
+  var head=new THREE.Mesh(new THREE.SphereGeometry(.44,16,13),bodyM);
+  head.scale.set(1,1.18,.95);head.position.y=.18;head.castShadow=true;g.add(head);
+  [[.2,.52,.22],[-.18,.6,-.15],[.05,.68,.05]].forEach(function(p){
+    var spot=new THREE.Mesh(new THREE.SphereGeometry(.09,8,7),darkM);
+    spot.position.set(p[0],p[1],p[2]);spot.scale.y=.55;g.add(spot);
+  });
+  [-1,1].forEach(function(s){
+    var eye=new THREE.Mesh(new THREE.SphereGeometry(.085,10,8),mat(0xffffff));
+    eye.position.set(.3,.22,.26*s);g.add(eye);
+    var pupil=new THREE.Mesh(new THREE.SphereGeometry(.045,8,7),mat(0x10222e));
+    pupil.position.set(.36,.22,.3*s);g.add(pupil);
+  });
+  var tents=new THREE.Group();g.add(tents);
+  for(var i=0;i<8;i++){
+    var a=i/8*Math.PI*2+.4;
+    tentacle(darkM,.8,.07,new THREE.Vector3(Math.cos(a)*.26,-.18,Math.sin(a)*.26),
+      new THREE.Vector3(Math.cos(a)*.62,-1,Math.sin(a)*.62),tents);
+  }
+  g.userData.tail=tents;
+  return g;
+}
+function buildCrabMesh(){ /* caranguejo de garra levantada */
+  var g=new THREE.Group();
+  var bodyM=glowMat(0xe86a4a,1),darkM=glowMat(0xa83a24,1);
+  var shell=new THREE.Mesh(new THREE.SphereGeometry(.46,16,12),bodyM);
+  shell.scale.set(1.15,.62,1.3);shell.castShadow=true;g.add(shell);
+  var belly=new THREE.Mesh(new THREE.SphereGeometry(.4,14,10),glowMat(0xf2c8a8,1));
+  belly.scale.set(1.05,.45,1.15);belly.position.y=-.14;g.add(belly);
+  [-1,1].forEach(function(s){
+    var stalk=cyl(.025,.03,.3,0xa83a24,.42,.3,.16*s,g,6);stalk.rotation.z=-.35;
+    var eye=new THREE.Mesh(new THREE.SphereGeometry(.07,9,8),mat(0x10222e));
+    eye.position.set(.5,.46,.17*s);g.add(eye);
+    /* garra grande */
+    var arm=cyl(.06,.075,.55,0xa83a24,.5,.12,.55*s,g,8);
+    arm.rotation.x=s*1.05;arm.rotation.z=-.5;
+    var claw=new THREE.Mesh(new THREE.SphereGeometry(.21,12,10),bodyM);
+    claw.scale.set(1.25,.85,.8);claw.position.set(.72,.42,.78*s);claw.castShadow=true;g.add(claw);
+    var pincer=new THREE.Mesh(new THREE.ConeGeometry(.1,.34,7),darkM);
+    pincer.rotation.z=-Math.PI/2.4;pincer.position.set(.95,.52,.78*s);g.add(pincer);
+    for(var li=0;li<3;li++){ /* perninhas */
+      var leg=cyl(.03,.045,.62,0xa83a24,.28-li*.3,-.22,.62*s,g,6);
+      leg.rotation.x=s*1.25;leg.rotation.z=.45;
+    }
+  });
+  g.userData.tail=shell;
+  return g;
+}
+function buildLobsterMesh(){ /* lagosta de antenao */
+  var g=new THREE.Group();
+  var bodyM=glowMat(0xd84a3a,1),darkM=glowMat(0x8f2418,1);
+  var body=new THREE.Mesh(new THREE.CapsuleGeometry(.27,.75,6,12),bodyM);
+  body.rotation.z=Math.PI/2;body.scale.z=.85;body.castShadow=true;g.add(body);
+  for(var i=0;i<3;i++){ /* aneis do rabo */
+    var ring=new THREE.Mesh(new THREE.TorusGeometry(.24-i*.035,.045,7,16),darkM);
+    ring.rotation.y=Math.PI/2;ring.position.x=-.45-i*.24;ring.scale.y=1;g.add(ring);
+    var seg=new THREE.Mesh(new THREE.SphereGeometry(.24-i*.035,12,10),bodyM);
+    seg.scale.set(1.1,.95,.85);seg.position.x=-.57-i*.24;g.add(seg);
+  }
+  [-1,1].forEach(function(s){
+    var fan=new THREE.Mesh(new THREE.ConeGeometry(.17,.42,4),darkM);
+    fan.scale.y=.3;fan.rotation.z=Math.PI/2;fan.rotation.y=s*.55;
+    fan.position.set(-1.32,0,.17*s);g.add(fan);
+    var eye=new THREE.Mesh(new THREE.SphereGeometry(.055,8,7),mat(0x10222e));
+    eye.position.set(.52,.16,.14*s);g.add(eye);
+    /* antena comprida pra tras */
+    var curve=new THREE.QuadraticBezierCurve3(
+      new THREE.Vector3(.55,.2,.1*s),new THREE.Vector3(.1,.62,.42*s),
+      new THREE.Vector3(-.85,.5,.6*s));
+    g.add(new THREE.Mesh(new THREE.TubeGeometry(curve,12,.016,5),darkM));
+    /* garra */
+    var arm=cyl(.05,.065,.5,0x8f2418,.55,-.08,.42*s,g,8);
+    arm.rotation.x=s*1.1;arm.rotation.z=-.6;
+    var claw=new THREE.Mesh(new THREE.SphereGeometry(s>0?.23:.17,12,10),bodyM);
+    claw.scale.set(1.35,.8,.75);claw.position.set(.85,-.02,.62*s);claw.castShadow=true;g.add(claw);
+    var pincer=new THREE.Mesh(new THREE.ConeGeometry(.09,.36,7),darkM);
+    pincer.rotation.z=-Math.PI/2;pincer.position.set(1.14,.02,.62*s);g.add(pincer);
+    for(var li=0;li<3;li++){
+      var leg=cyl(.025,.04,.5,0x8f2418,.3-li*.28,-.3,.4*s,g,6);
+      leg.rotation.x=s*1.2;leg.rotation.z=.5;
+    }
+  });
+  g.userData.tail=body;
+  return g;
+}
+function buildRayMesh(){ /* arraia de asinha batendo */
+  var g=new THREE.Group();
+  var bodyM=glowMat(0x8a7ab8,1),darkM=glowMat(0x4a3a7d,1);
+  var body=new THREE.Mesh(new THREE.SphereGeometry(.55,16,12),bodyM);
+  body.scale.set(1.3,.2,.95);body.castShadow=true;g.add(body);
+  var belly=new THREE.Mesh(new THREE.SphereGeometry(.5,14,10),glowMat(0xe9e2ff,1));
+  belly.scale.set(1.2,.16,.85);belly.position.y=-.07;g.add(belly);
+  g.userData.pecs=[];
+  [-1,1].forEach(function(s){
+    var wing=new THREE.Mesh(new THREE.SphereGeometry(.55,14,10),bodyM);
+    wing.scale.set(1.25,.13,.85);wing.position.set(-.05,0,.62*s);wing.castShadow=true;
+    g.add(wing);
+    g.userData.pecs.push({m:wing,sd:s,base:0});
+    var eye=new THREE.Mesh(new THREE.SphereGeometry(.06,8,7),mat(0x10222e));
+    eye.position.set(.52,.13,.2*s);g.add(eye);
+  });
+  [[.15,.32],[-.2,-.3],[.3,-.18],[-.35,.22]].forEach(function(p){
+    var spot=new THREE.Mesh(new THREE.SphereGeometry(.07,8,6),mat(0xe9e2ff));
+    spot.scale.y=.35;spot.position.set(p[0],.12,p[1]);g.add(spot);
+  });
+  var tail=cyl(.012,.03,1.25,0x4a3a7d,-1.25,.05,0,g,6);
+  tail.rotation.z=Math.PI/2.15;
+  return g;
+}
+function buildTurtleMesh(){ /* tartaruga marinha */
+  var g=new THREE.Group();
+  var shellM=glowMat(0x2e6b3a,1),skinM=glowMat(0x4a9c5e,1);
+  var shell=new THREE.Mesh(new THREE.SphereGeometry(.58,18,13),shellM);
+  shell.scale.set(1.3,.62,1.1);shell.position.y=.1;shell.castShadow=true;g.add(shell);
+  var top=new THREE.Mesh(new THREE.SphereGeometry(.5,16,12),glowMat(0x3a8c4e,1));
+  top.scale.set(1.25,.55,1.02);top.position.y=.2;g.add(top);
+  var belly=new THREE.Mesh(new THREE.SphereGeometry(.52,14,10),glowMat(0xe8e4c8,1));
+  belly.scale.set(1.25,.4,1.02);belly.position.y=-.16;g.add(belly);
+  var head=new THREE.Mesh(new THREE.SphereGeometry(.21,13,11),skinM);
+  head.position.set(.88,.05,0);head.castShadow=true;g.add(head);
+  [-1,1].forEach(function(s){
+    var eye=new THREE.Mesh(new THREE.SphereGeometry(.045,8,7),mat(0x10222e));
+    eye.position.set(1,.14,.13*s);g.add(eye);
+  });
+  g.userData.pecs=[];
+  [[.55,.62,1],[.55,-.62,-1],[-.6,.58,1],[-.6,-.58,-1]].forEach(function(p,idx){
+    var flip=new THREE.Mesh(new THREE.ConeGeometry(.17,.55,6),skinM);
+    flip.scale.y=.32;flip.position.set(p[0],-.12,p[1]);
+    flip.rotation.x=p[2]*1.35;flip.rotation.z=p[0]>0?-.5:.5;
+    g.add(flip);
+    if(idx<2)g.userData.pecs.push({m:flip,sd:p[2],base:p[2]*1.35});
+  });
+  var tail=new THREE.Mesh(new THREE.ConeGeometry(.09,.3,6),skinM);
+  tail.rotation.z=Math.PI/2;tail.position.x=-.85;g.add(tail);
+  return g;
+}
+function buildSwordMesh(){ /* peixe-espada */
+  var g=buildFishMesh(0x2e5aa8,0x16294d,1,2,{bodyScale:[1.25,.95,.9]});
+  var bill=new THREE.Mesh(new THREE.ConeGeometry(.035,1.05,8),glowMat(0x8fa8bc,1));
+  bill.rotation.z=-Math.PI/2;bill.position.set(1.55,-.02,0);g.add(bill);
+  var dorsal=new THREE.Mesh(new THREE.ConeGeometry(.3,.75,4),glowMat(0x16294d,1));
+  dorsal.scale.z=.22;dorsal.position.set(.05,.62,0);dorsal.rotation.z=.35;g.add(dorsal);
+  return g;
+}
+function buildEelMesh(){ /* moreia */
+  var g=new THREE.Group();
+  var bodyM=glowMat(0x3a9c6b,1),darkM=glowMat(0x1e5c3a,1);
+  var body=new THREE.Mesh(new THREE.CapsuleGeometry(.21,1.45,6,12),bodyM);
+  body.rotation.z=Math.PI/2;body.scale.z=.78;body.castShadow=true;g.add(body);
+  var ridge=new THREE.Mesh(new THREE.CapsuleGeometry(.09,1.3,4,8),darkM);
+  ridge.rotation.z=Math.PI/2;ridge.scale.z=.3;ridge.position.y=.22;g.add(ridge);
+  var head=new THREE.Mesh(new THREE.SphereGeometry(.27,14,11),bodyM);
+  head.scale.set(1.25,.92,.82);head.position.x=.88;head.castShadow=true;g.add(head);
+  for(var i=0;i<6;i++){
+    var tooth=new THREE.Mesh(new THREE.ConeGeometry(.026,.13,5),mat(0xffffff));
+    tooth.rotation.x=Math.PI;tooth.position.set(1.14,-.02,-.1+i*.04);g.add(tooth);
+  }
+  [-1,1].forEach(function(s){
+    var eye=new THREE.Mesh(new THREE.SphereGeometry(.05,8,7),
+      new THREE.MeshBasicMaterial({color:0xffd34d}));
+    eye.position.set(.95,.14,.17*s);g.add(eye);
+  });
+  [[.3,.14],[-.15,-.15],[-.55,.13]].forEach(function(p){
+    var spot=new THREE.Mesh(new THREE.SphereGeometry(.06,8,6),darkM);
+    spot.position.set(p[0],p[1],.15);g.add(spot);
+  });
+  var tail=new THREE.Mesh(new THREE.ConeGeometry(.18,.6,6),darkM);
+  tail.rotation.z=Math.PI/2;tail.scale.z=.35;tail.position.x=-1.12;g.add(tail);
+  g.userData.tail=tail;
+  return g;
+}
+function buildSeahorseMesh(){ /* cavalo-marinho */
+  var g=new THREE.Group();
+  var bodyM=glowMat(0xffd34d,1),darkM=glowMat(0xe08a2e,1);
+  var curve=new THREE.CatmullRomCurve3([
+    new THREE.Vector3(.16,.62,0),new THREE.Vector3(.02,.34,0),
+    new THREE.Vector3(.1,.05,0),new THREE.Vector3(-.04,-.24,0),
+    new THREE.Vector3(.08,-.48,0),new THREE.Vector3(.3,-.56,0)]);
+  var body=new THREE.Mesh(new THREE.TubeGeometry(curve,20,.105,9),bodyM);
+  body.castShadow=true;g.add(body);
+  var belly=new THREE.Mesh(new THREE.SphereGeometry(.19,13,11),bodyM);
+  belly.scale.set(.95,1.25,.85);belly.position.set(.1,-.02,0);g.add(belly);
+  var head=new THREE.Mesh(new THREE.SphereGeometry(.16,13,11),bodyM);
+  head.position.set(.2,.64,0);g.add(head);
+  var snout=cyl(.04,.055,.34,0xe08a2e,.46,.6,0,g,8);snout.rotation.z=Math.PI/2;
+  for(var i=0;i<3;i++){
+    var crown=new THREE.Mesh(new THREE.ConeGeometry(.04,.16,5),darkM);
+    crown.position.set(.1+i*.09,.82,0);g.add(crown);
+  }
+  var fin=new THREE.Mesh(new THREE.ConeGeometry(.16,.42,4),darkM);
+  fin.scale.z=.25;fin.position.set(-.16,.12,0);fin.rotation.z=.9;g.add(fin);
+  [-1,1].forEach(function(s){
+    var eye=new THREE.Mesh(new THREE.SphereGeometry(.045,8,7),mat(0x10222e));
+    eye.position.set(.26,.7,.11*s);g.add(eye);
+  });
+  g.userData.tail=fin;
+  g.scale.setScalar(1.15);
+  return g;
+}
+function buildWhaleMesh(){ /* baleia azul */
+  var g=new THREE.Group();
+  var bodyM=glowMat(0x4a7ab8,1),darkM=glowMat(0x2e4a7d,1);
+  var body=new THREE.Mesh(new THREE.SphereGeometry(.62,20,15),bodyM);
+  body.scale.set(2.15,.98,.92);body.castShadow=true;g.add(body);
+  var belly=new THREE.Mesh(new THREE.SphereGeometry(.58,18,13),glowMat(0xdfeaf4,1));
+  belly.scale.set(1.95,.8,.84);belly.position.set(.05,-.2,0);g.add(belly);
+  g.userData.pecs=[];
+  [-1,1].forEach(function(s){
+    var eye=new THREE.Mesh(new THREE.SphereGeometry(.055,8,7),mat(0x10222e));
+    eye.position.set(.98,.02,.42*s);g.add(eye);
+    var pec=new THREE.Mesh(new THREE.ConeGeometry(.17,.72,6),darkM);
+    pec.scale.y=.3;pec.position.set(.45,-.42,.55*s);pec.rotation.x=s*1.5;
+    g.add(pec);
+    g.userData.pecs.push({m:pec,sd:s,base:s*1.5});
+    var fluke=new THREE.Mesh(new THREE.SphereGeometry(.34,12,9),darkM);
+    fluke.scale.set(1.15,.16,.85);fluke.position.set(-1.52,.08,.34*s);
+    fluke.rotation.y=-s*.5;g.add(fluke);
+  });
+  var stock=new THREE.Mesh(new THREE.ConeGeometry(.24,.7,10),bodyM);
+  stock.rotation.z=Math.PI/2;stock.position.x=-1.32;g.add(stock);
+  return g;
+}
+/* tamanho extra dos bichoes na briga (reel) e no pulo da pesca */
+function catchScaleMul(f,reel){
+  if(!f)return 1;
+  if(f.type==="kraken")return reel?1.5:1.9;
+  if(f.type==="whale")return reel?1.35:1.65;
+  if(f.type==="giantsquid"||f.type==="giantoctopus")return reel?1.3:1.55;
+  if(["shark","gator","demon","goblin","sword","turtle","ray"].indexOf(f.type)>=0)
+    return reel?1.15:1.35;
+  return 1;
+}
 function setCatchMesh(f){
   if(catchFishMesh)scene.remove(catchFishMesh);
   if(!f||!f.c){catchFishMesh=buildFishMesh(0x8fae94,0x4d7263,1);}
@@ -2855,6 +3288,18 @@ function setCatchMesh(f){
   else if(f.type==="pelican")catchFishMesh=buildPelicanMesh();
   else if(f.type==="blob")catchFishMesh=buildBlobMesh();
   else if(f.type==="goblin")catchFishMesh=buildGoblinMesh();
+  else if(f.type==="squid")catchFishMesh=buildSquidMesh(new THREE.Color(f.c).getHex(),new THREE.Color(f.c2).getHex(),false);
+  else if(f.type==="giantsquid")catchFishMesh=buildSquidMesh(new THREE.Color(f.c).getHex(),new THREE.Color(f.c2).getHex(),false);
+  else if(f.type==="kraken")catchFishMesh=buildSquidMesh(new THREE.Color(f.c).getHex(),new THREE.Color(f.c2).getHex(),true);
+  else if(f.type==="octopus"||f.type==="giantoctopus")catchFishMesh=buildOctopusMesh(new THREE.Color(f.c).getHex(),new THREE.Color(f.c2).getHex());
+  else if(f.type==="crab")catchFishMesh=buildCrabMesh();
+  else if(f.type==="lobster")catchFishMesh=buildLobsterMesh();
+  else if(f.type==="ray")catchFishMesh=buildRayMesh();
+  else if(f.type==="turtle")catchFishMesh=buildTurtleMesh();
+  else if(f.type==="sword")catchFishMesh=buildSwordMesh();
+  else if(f.type==="eel")catchFishMesh=buildEelMesh();
+  else if(f.type==="seahorse")catchFishMesh=buildSeahorseMesh();
+  else if(f.type==="whale")catchFishMesh=buildWhaleMesh();
   else{
     var fopts={};
     if(["Bagre","Jundiá","Mandi","Jaú","Pintado","Pirarara","Cachara","Surubim"].indexOf(f.name)>=0)
@@ -2862,8 +3307,9 @@ function setCatchMesh(f){
     if(["Piranha","Traíra","Dourado"].indexOf(f.name)>=0)fopts.teeth=true;
     if(["Pacu","Tambaqui","Tilápia","Cará","Peixe-Bolha"].indexOf(f.name)>=0)
       fopts.bodyScale=[.92,1.2,1];
-    if(["Traíra","Pirarucu Vermelho","Enguia-Pelicano"].indexOf(f.name)>=0)
+    if(["Traíra","Pirarucu Vermelho","Enguia-Pelicano","Atum","Cavalinha","Anchova","Salmão"].indexOf(f.name)>=0)
       fopts.bodyScale=[1.2,.88,.92];
+    if(f.name==="Linguado")fopts.bodyScale=[1.05,.5,1.3]; /* achatadinho */
     catchFishMesh=buildFishMesh(new THREE.Color(f.c).getHex(),
       new THREE.Color(f.c2).getHex(),1,f.glow?(f.rar>=2?2:1):0,fopts);
   }
@@ -3709,7 +4155,7 @@ function pickCatch(){
     var base=[100,46,14,3.1][f.rar]; /* brilhantes um pouquinho mais faceis */
     var w=base*f.wgt*Math.pow(1+luck,f.rar*.85);
     if(racao)w*=[.5,2.6,4,5.5][f.rar]; /* raro/epico/lendario muito mais chance */
-    if(spot&&spot.fav&&f.type===spot.fav)w*=7;          /* fama do lugar */
+    if(spot&&spot.fav&&(spot.fav===f.type||(Array.isArray(spot.fav)&&spot.fav.indexOf(f.type)>=0)))w*=7; /* fama do lugar */
     if(spot&&spot.favRar!==undefined&&f.rar>=spot.favRar)w*=1.9;
     if(f.day>=0){
       /* peixe do dia: SÓ aparece no dia dele — e nesse dia aparece bem mais */
@@ -3893,7 +4339,7 @@ function startCatchJump(){
   if(!FISHING.isItem){
     setCatchMesh(f);
     var scale=(.85+f.rar*.35+Math.min(1,(FISHING.pending?FISHING.pending.weight:1)*.05))*
-              (["shark","gator","demon","goblin"].indexOf(f.type)>=0?1.35:1);
+              catchScaleMul(f,false);
     catchFishMesh.scale.setScalar(scale);
     catchFishMesh.visible=true;
   }else{
@@ -4010,7 +4456,15 @@ function showCatchCard(){
     $("catchInfo").innerHTML+="<span style='opacity:.85;font-size:13px'>🎯 Missão do dia: "+Math.min(S.daily.caught,MISSION_GOAL)+"/"+MISSION_GOAL+" peixes</span><br>";
   if(!p.isItem&&f.type==="rainbow")
     $("catchInfo").innerHTML+="🏆 <b>Selo de Melhor Pescador</b> e <b>troféu</b> são seus!<br>";
-  if(!p.isItem&&f.type==="demon")
+  if(!p.isItem&&f.type==="kraken")
+    $("catchInfo").innerHTML+="🦑 <b>O KRAKEN!!!</b> A lula gigante das lendas do oceano! Tu pescou o bicho mais difícil de todos! 👑<br>";
+  else if(!p.isItem&&f.type==="giantsquid")
+    $("catchInfo").innerHTML+="🦑 A <b>Lula Gigante</b> do fundão do oceano — ela só sobe de noite! 🌙<br>";
+  else if(!p.isItem&&f.type==="giantoctopus")
+    $("catchInfo").innerHTML+="🐙 O <b>Polvo Gigante</b>! Olha o tamanho desses tentáculos!<br>";
+  else if(!p.isItem&&f.type==="whale")
+    $("catchInfo").innerHTML+="🐋 Uma <b>Baleia Azul</b> inteirinha na tua linha! O maior bicho do oceano!<br>";
+  else if(!p.isItem&&f.type==="demon")
     $("catchInfo").innerHTML+="👹 O <b>Peixe do Demônio</b>, do fundão do oceano! A luzinha na cabeça dele é pra caçar no escuro!<br>";
   else if(!p.isItem&&f.night)
     $("catchInfo").innerHTML+="🌙 Peixe feio do <b>fundão do oceano</b> — só aparece de noite!<br>";
@@ -4106,15 +4560,17 @@ function updateFishing(dt){
     if(FISHING.pullT<=0){
       FISHING.pulling=!FISHING.pulling;
       /* peixe forte puxa por mais tempo e descansa menos */
-      FISHING.pullT=FISHING.pulling?.7+Math.random()*.9+str*.06
-                                   :Math.max(.55,.95+Math.random()*1.3-str*.05);
+      FISHING.pullT=FISHING.pulling?.75+Math.random()*.95+str*.07
+                                   :Math.max(.5,.9+Math.random()*1.25-str*.055);
       if(FISHING.pulling)sfx("click"); /* puxao se ve na LINHA andando, sem aviso escrito */
     }
     if(FISHING.holding){
-      FISHING.tension+=(8+str*2+(FISHING.pulling?str*4.4:0))*rod.tension*line.tension*dt;
+      FISHING.tension+=(8+str*2.1+(FISHING.pulling?str*4.8:0))*rod.tension*line.tension*dt;
       /* puxando de volta, ele quase nao vem — peixe forte ate ganha linha */
-      var gain=FISHING.pulling?Math.max(-.3,.45-str*.055):1;
-      FISHING.progress+=(15*rod.reel*line.pull)*gain*dt*(17.5/(11+str));
+      var gain=FISHING.pulling?Math.max(-.3,.42-str*.058):1;
+      /* peixe grande demora mais pra vir; pequenino (str baixo) vem rapidinho */
+      FISHING.progress+=(15*rod.reel*line.pull)*gain*dt*
+        (17.5/(11+str+Math.max(0,str-3)*.35))*(str<=2.5?1.3:1);
       if(Math.random()<dt*14)sfx("click");
     }else{
       FISHING.tension-=30*dt;
@@ -4135,7 +4591,11 @@ function updateFishing(dt){
     /* DURABILIDADE: a vara desgasta na briga — mais com tensao alta, peixe
        forte puxando de volta e bicho grande (jacare/tubarao castigam muito).
        A de bambu (wear alto, dur baixa) trinca e quebra bem mais facil. */
-    var bigBicho=(!FISHING.isItem&&["gator","shark","demon","goblin"].indexOf(FISHING.fish.type)>=0)?1.3:1;
+    var bigBicho=1;
+    if(!FISHING.isItem){
+      if(["kraken","whale","giantsquid","giantoctopus"].indexOf(FISHING.fish.type)>=0)bigBicho=1.5;
+      else if(["gator","shark","demon","goblin","sword","turtle","ray"].indexOf(FISHING.fish.type)>=0)bigBicho=1.3;
+    }
     var wearRate=rod.wear*bigBicho*
       (0.12+Math.pow(FISHING.tension/100,1.5)*0.9)*(0.55+str/9)*
       (FISHING.pulling?1.45:1)*(FISHING.holding?1:.35)*
@@ -4195,7 +4655,7 @@ function updateFishing(dt){
       catchFishMesh.rotation.z=jumping
         ?Math.sin(FISHING.reelJumpK*Math.PI*2)*.5:0;
       catchFishMesh.scale.setScalar((.62+FISHING.fish.rar*.18+FISHING.progress/100*.18)*
-        (["shark","gator","demon","goblin"].indexOf(FISHING.fish.type)>=0?1.15:1));
+        catchScaleMul(FISHING.fish,true));
       animateFishFins(catchFishMesh,24);
     }
     if(FISHING.pulling&&Math.random()<dt*16)spawnSplash(fp,2);
@@ -4779,7 +5239,8 @@ function renderAlbum(){
   $("fishGrid").innerHTML=html;
   $("albumSub").textContent="Bichos do lagão: "+got+"/"+FISH.length+" • Tesouros: "+gotItems+"/"+ITEMS.length+" • Total pescado: "+S.totalCaught+
     (S.trophy?" • 🏆 Selo de Melhor Pescador + troféu do Peixe Arco-Íris!":" • 🌈 Pesca o Peixe Arco-Íris pra ganhar o selo e o troféu!")+
-    (S.collection["Peixe do Demônio"]?" • 👹 Tu já pescou o Peixe do Demônio!":" • 🌙 De noite vêm os peixes do fundão — até o Peixe do Demônio! 👹");
+    (S.collection["Peixe do Demônio"]?" • 👹 Tu já pescou o Peixe do Demônio!":" • 🌙 De noite vêm os peixes do fundão — até o Peixe do Demônio! 👹")+
+    (S.collection["Kraken"]?" • 🦑 TU JÁ PESCOU O KRAKEN!!! 👑":" • 🦑 Dizem que o KRAKEN passa na Pedra do Tubarão…");
 }
 
 /* ================= ENTRAR / SAIR DO MAPA ================= */
@@ -5098,7 +5559,7 @@ function handleNetMessage(msg,peer){
    Código curtinho da sala, canais de mensagem (MQTT + canal 443 ntfy)
    e plano B com código grandão pelo WhatsApp (WebRTC direto).
    Um cria a sala e manda o código, o amigo digita e entra — o jogo
-   começa sozinho. Até 4 no automático, 2 no plano B. Os dois na V17. */
+   começa sozinho. Até 4 no automático, 2 no plano B. Os dois na V18. */
 var NET_VER=2;
 var MQTT_BROKERS=[
   ['eclipse','wss://mqtt.eclipseprojects.io:443/mqtt'], /* porta 443: iPhone/operadora aceitam */
@@ -5655,7 +6116,7 @@ function createRoom(){
   },6000);
   netTimer(function(){
     if(NET.token!==token||G.mode==='playing'||connectedPeers().length)return;
-    setStatus('hostStatus','⏳ Ninguém entrou ainda. Confere se o amigo tá na V17, no mesmo link. Se não achar, usa o botão do WhatsApp aqui embaixo 👇');
+    setStatus('hostStatus','⏳ Ninguém entrou ainda. Confere se o amigo tá na V18, no mesmo link. Se não achar, usa o botão do WhatsApp aqui embaixo 👇');
   },25000);
   netEvery(function(){
     if(NET.token!==token)return;
@@ -5713,7 +6174,7 @@ function joinRoom(code){
   },8000);
   netTimer(function(){
     if(NET.token===token&&!guestPeer().connected)
-      setStatus('joinStatus','⏳ Ainda procurando a sala '+code+'. Se o código é esse mesmo, ele tá certo: confere se seu amigo tá com a sala aberta, na V17, mesmo link. Se não achar, usa o botão do WhatsApp aqui embaixo 👇');
+      setStatus('joinStatus','⏳ Ainda procurando a sala '+code+'. Se o código é esse mesmo, ele tá certo: confere se seu amigo tá com a sala aberta, na V18, mesmo link. Se não achar, usa o botão do WhatsApp aqui embaixo 👇');
   },20000);
 }
 

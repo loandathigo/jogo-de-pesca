@@ -243,6 +243,36 @@
   .cell .nm { font-size:12.5px; font-weight:800; margin-top:2px; }
   .cell .dt { font-size:11px; opacity:.75; margin-top:2px; line-height:1.35; }
   .cell.unknown .nm,.cell.unknown .dt { opacity:.45; }
+  /* ---------- índice de peixes ---------- */
+  .bigBtn.idx { background:linear-gradient(180deg,#c77dff,#7a2ec9); }
+  #menuBox .menuRow { display:flex; gap:10px; }
+  #menuBox .menuRow .bigBtn { flex:1; min-width:0; font-size:16px; }
+  .sheet .sub b { color:#ffd34d; }
+  .idxBar { height:14px; background:rgba(0,0,0,.45); border:1px solid rgba(255,255,255,.35);
+            border-radius:99px; overflow:hidden; margin:2px 0 12px; }
+  .idxFill { height:100%; width:0%; border-radius:99px;
+             background:linear-gradient(90deg,#2ec4ff,#37d67a,#ffd34d); transition:width .4s; }
+  .idxChips { display:flex; flex-wrap:wrap; gap:7px; margin-bottom:12px; }
+  .idxChip { min-height:40px; padding:6px 12px; border-radius:999px; cursor:pointer;
+             border:1px solid rgba(255,255,255,.3); background:rgba(255,255,255,.08);
+             color:#fff; font-size:13px; font-weight:800; }
+  .idxChip.on { background:linear-gradient(180deg,#2ec4ff,#1273c9); border-color:rgba(255,255,255,.65); }
+  .idxChip:active { transform:scale(.95); }
+  button.cell { color:#fff; font:inherit; cursor:pointer; width:100%; }
+  button.cell:active { transform:scale(.96); }
+  .cell .num { font-size:10.5px; font-weight:900; letter-spacing:.06em; opacity:.65; }
+  .cell .rar { font-size:10.5px; font-weight:900; text-transform:uppercase; letter-spacing:.05em; margin-top:1px; }
+  .newB { display:inline-block; background:#ffd34d; color:#5a3b00; font-size:9.5px; font-weight:900;
+          border-radius:99px; padding:1px 7px; vertical-align:middle; }
+  .cell.sel { border-color:#ffd34d !important; box-shadow:0 0 0 2px rgba(255,211,77,.55); }
+  #idxDetail { display:none; gap:14px; align-items:center; background:rgba(255,255,255,.07);
+               border:1px solid rgba(255,211,77,.5); border-radius:18px; padding:12px 14px; margin-bottom:12px; }
+  #idxDetail.show { display:flex; }
+  #idxDetail .dArt { flex:none; width:128px; text-align:center; }
+  #idxDetail .dInfo { flex:1; min-width:0; font-size:13.5px; line-height:1.55; }
+  #idxDetail .dName { font-size:19px; font-weight:900; line-height:1.15; }
+  #idxDetail b { color:#ffd34d; }
+  @media (max-width:420px){ #idxDetail .dArt { width:96px; } }
 
   /* carta do peixe pescado */
   #catchCard { position:absolute; inset:0; z-index:25; display:none; align-items:center; justify-content:center; background:rgba(2,20,28,.45); padding:14px; }
@@ -424,7 +454,7 @@
   <div id="menuBtns" class="hidden">
     <button class="menuBtn hidden" id="btnChallenge"><span class="ic">🏆</span>Desafio</button>
     <button class="menuBtn" id="btnBag"><span class="ic">🐠</span>Aquário<span class="badge hidden" id="bagBadge">0</span></button>
-    <button class="menuBtn" id="btnAlbum"><span class="ic">🐟</span>Coleção</button>
+    <button class="menuBtn" id="btnAlbum"><span class="ic">📖</span>Índice</button>
     <button class="menuBtn" id="btnMenuBack"><span class="ic">🏠</span>Menu</button>
   </div>
 
@@ -443,7 +473,7 @@
   <button id="exitFishBtn" class="hidden">🚶 Sair da pesca</button>
   <button id="racaoBtn" class="hidden">🍚 Jogar ração</button>
   <button id="actionBtn" class="hidden">🎣 PESCAR</button>
-  <div id="version">Versão V19.beta</div>
+  <div id="version">Versão V20.beta</div>
 
   <!-- MENU = CAPA: jogar / jogar com amigo / salvar / configuracao -->
   <div class="screen hidden" id="menuScreen">
@@ -454,7 +484,10 @@
       <h1 id="menuTitle">Lagoa Azul — Uma Aventura de Pesca</h1>
       <button class="bigBtn" id="btnSolo">▶ JOGAR</button>
       <button class="bigBtn multi" id="btnMulti">👥 JOGAR COM AMIGO</button>
-      <button class="bigBtn save" id="btnSave">💾 SALVAR</button>
+      <div class="menuRow">
+        <button class="bigBtn idx" id="btnIndex">📖 ÍNDICE</button>
+        <button class="bigBtn save" id="btnSave">💾 SALVAR</button>
+      </div>
       <button class="bigBtn cfg" id="btnConfig">⚙️ CONFIGURAÇÃO</button>
     </div>
   </div>
@@ -488,7 +521,7 @@
       <h2 class="panelT">👥 MULTIPLAYER</h2>
       <p class="tagline">Jogue com seu amigo, cada um no seu celular!<br>
       <b>Um cria a sala</b> e manda o código curtinho. <b>O amigo digita o código</b> e entra — o jogo começa sozinho! ▶<br>
-      Os dois na <b>V19</b>, no mesmo link!<br>
+      Os dois na <b>V20</b>, no mesmo link!<br>
       📱 <b>iPhone e Android juntos funciona!</b> Abre o link no <b>Safari</b> (iPhone) ou <b>Chrome</b> (Android), não dentro do WhatsApp.</p>
       <div id="multiChoice">
         <button class="bigBtn" id="btnHost">🏠 CRIAR SALA</button>
@@ -543,7 +576,7 @@
   <!-- peixe pescado -->
   <div id="catchCard">
     <div class="catchBox">
-      <span class="newTag" id="catchNew">✨ NOVO NA COLEÇÃO!</span>
+      <span class="newTag" id="catchNew">✨ NOVO NO ÍNDICE!</span>
       <div id="catchArt"></div>
       <div id="catchName">Tilápia</div>
       <div id="catchRarity">Comum</div>
@@ -588,12 +621,15 @@
     </div>
   </div>
 
-  <!-- coleção -->
+  <!-- índice de peixes -->
   <div class="modal" id="albumModal">
     <div class="sheet">
       <button class="closeBtn" data-close="albumModal">✕</button>
-      <h2>🐟 Minha coleção</h2>
+      <h2>📖 Índice de Peixes</h2>
       <div class="sub" id="albumSub"></div>
+      <div class="idxBar"><div class="idxFill" id="idxFill"></div></div>
+      <div class="idxChips" id="idxChips"></div>
+      <div id="idxDetail"></div>
       <div class="grid" id="fishGrid"></div>
     </div>
   </div>
@@ -651,7 +687,7 @@ function F(n,r,w0,w1,v,s,c,c2,type,wgt,night,day){
          day:(day===undefined?-1:day)}; /* day 0-6: peixe do dia, so aparece naquele dia da semana */
 }
 var FISH=[
-  /* ---- COMUM (8 do lagão + 7 do oceano) ---- */
+  /* ---- COMUM (10 do lagão + 9 do oceano) ---- */
   F("Lambari",0,.03,.25,6,1,"#c9d6df","#7fa3b8"),
   F("Piaba",0,.05,.4,8,1.2,"#d7e3ea","#8fb0c4"),
   F("Cará",0,.1,.6,10,1.6,"#a8b878","#64763e"),
@@ -660,6 +696,8 @@ var FISH=[
   F("Mandi",0,.2,1.5,15,2.1,"#9aa7b5","#5d6b7a"),
   F("Curimbatá",0,.4,2.5,20,2.5,"#b9c4c9","#77868e"),
   F("Sardinha de Lagoa",0,.04,.3,7,1.1,"#e8f2f7","#9fc6d8"),
+  F("Piapara",0,.3,2.2,18,2.3,"#e8dcc0","#b89a4a"),
+  F("Cascudo",0,.2,1.4,15,1.9,"#6b5a48","#3d3226"),
   /* do oceano, pequeninos e faceis — aparecem bastante */
   F("Anchova",0,.05,.5,9,1.3,"#b8d4e2","#5e8aa8","fish",1.6),
   F("Cavalinha",0,.1,.8,11,1.5,"#7ab8c8","#2e6b7d","fish",1.6),
@@ -668,7 +706,9 @@ var FISH=[
   F("Linguado",0,.2,1.8,17,1.8,"#b8a888","#7d6b4a","fish",1.4),
   F("Lula",0,.1,1.2,18,2.3,"#f2a7c8","#c25e8a","squid",1.7),
   F("Caranguejo",0,.1,.9,16,1.7,"#e86a4a","#a83a24","crab",1.6),
-  /* ---- RARO (8 do lagão + 7 do oceano) ---- */
+  F("Cavala",0,.2,1.5,14,2,"#5ea8c8","#2e5a7d","fish",1.5),
+  F("Peixe-Agulha",0,.1,.8,19,2.4,"#b8e0d8","#4a9c8a","sword",1.3),
+  /* ---- RARO (10 do lagão + 10 do oceano) ---- */
   F("Bagre",1,.5,3.5,34,3.4,"#8fa8c8","#4a6b9a"),
   F("Traíra",1,.6,4,46,4.4,"#9cc24a","#5c7d2e"),
   F("Matrinxã",1,.5,2.8,42,4.2,"#e8f4ff","#5ea8d8"),
@@ -677,6 +717,8 @@ var FISH=[
   F("Tambaqui",1,1.5,9,78,5.2,"#c2d86b","#7d9c3e"),
   F("Corvina",1,.6,4.5,58,4.7,"#ffe9a8","#d8a83b"),
   F("Jundiá",1,.8,6,66,5,"#a8c8ff","#5e7dd8"),
+  F("Baiacu",1,.3,1.8,70,4.5,"#d8e64a","#8a9c2e"),
+  F("Acará-Bandeira",1,.05,.4,68,3.2,"#e8eef2","#2a3444"),
   F("Atum",1,2,18,95,5.6,"#3a7ab8","#1e4a7d","fish",1.5),
   F("Salmão",1,.8,6,88,5.2,"#ff9a7a","#c25e4a","fish",1.5),
   F("Bacalhau",1,1,10,82,5,"#a8b89a","#64765a","fish",1.4),
@@ -684,7 +726,10 @@ var FISH=[
   F("Polvo",1,.5,4,98,4.9,"#e87a5e","#a83a2e","octopus",1.6),
   F("Lagosta",1,.3,2.5,105,4.6,"#d84a3a","#8f2418","lobster",1.5),
   F("Cavalo-Marinho",1,.02,.15,75,1.6,"#ffd34d","#e08a2e","seahorse",1.3),
-  /* ---- ÉPICO (8 do lagão + 5 do oceano) — cores brilhantes, briga dura ---- */
+  F("Peixe-Palhaço",1,.02,.12,85,1.8,"#ff8a2e","#ffffff","fish",1.3),
+  F("Xaréu",1,1,12,96,5.5,"#8fb8c8","#4a6b7d","fish",1.4),
+  F("Badejo",1,.8,9,94,5.3,"#a88a68","#6b5238","fish",1.4),
+  /* ---- ÉPICO (9 do lagão + 8 do oceano) — cores brilhantes, briga dura ---- */
   F("Tucunaré",2,1.2,7,140,6.7,"#39e6a3","#f2c230"),
   F("Dourado",2,1,8,165,7.3,"#ffd93b","#ff8a1e"),
   F("Pintado",2,2.5,16,215,7.9,"#e8eef2","#3d454f"),
@@ -693,12 +738,16 @@ var FISH=[
   F("Cachara",2,2,15,225,8,"#cfe8ff","#4a6b8a"),
   F("Surubim",2,2.5,18,250,8.4,"#ffe9a8","#8a6d3b"),
   F("Peixe Azulão",2,.6,4,230,7.5,"#2ec4ff","#2743c9"),
+  F("Piramutaba",2,2,15,255,8.1,"#c8d8e2","#5e7d9c"),
   F("Peixe-Espada",2,8,60,420,8.3,"#2e5aa8","#16294d","sword",1.2),
   F("Arraia",2,3,30,380,7.9,"#8a7ab8","#4a3a7d","ray",1.2),
   F("Moreia",2,1,12,350,8,"#3a9c6b","#1e5c3a","eel",1.2),
   F("Tartaruga Marinha",2,10,90,460,7.6,"#4a9c5e","#2e6b3a","turtle",1.2),
   F("Polvo Gigante",2,5,40,480,8.4,"#c25e8a","#6b2a4a","giantoctopus",1.2),
-  /* ---- LENDÁRIO (5 do lagão + 4 do oceano) — os mais difíceis ---- */
+  F("Garoupa",2,3,40,430,8.1,"#8a6b4a","#54382a","fish",1.15),
+  F("Peixe-Leão",2,.4,2,360,7.6,"#ff8a5e","#a81e3a","fish",1.1),
+  F("Agulhão",2,5,45,440,8.4,"#2743c9","#16294d","sword",1.1),
+  /* ---- LENDÁRIO (6 do lagão + 6 do oceano) — os mais difíceis ---- */
   F("Jaú",3,5,35,540,9,"#a88a68","#554636","fish",.7),
   F("Pirarucu Vermelho",3,8,60,760,9.2,"#ff5e4d","#a81e1e","fish",.55),
   F("Jacaré",3,6,45,900,9.4,"#3e9c4a","#1e5c2e","gator",.55),
@@ -707,6 +756,9 @@ var FISH=[
   F("Tubarão-Branco",3,30,300,1800,10.2,"#a8bcc8","#5e7d8f","shark",.55),
   F("Baleia Azul",3,200,1500,2600,10.4,"#4a7ab8","#2e4a7d","whale",.45),
   F("Lula Gigante",3,20,180,2200,10.3,"#c23b5e","#6b1e3a","giantsquid",.6,true),
+  F("Piraíba",3,10,90,950,9.5,"#9aa7b5","#4a5560","fish",.5),
+  F("Tubarão-Martelo",3,15,180,1650,10,"#7a9cb0","#42606f","shark",.5),
+  F("Arraia-Manta",3,20,250,1750,9.7,"#2a3444","#e8f4ff","ray",.45),
   F("Kraken",3,80,400,5000,10.8,"#7a2ec9","#3a1266","kraken",.4),
   /* ---- PEIXE DO DIA ☀️: um pra cada dia da semana, SÓ aparece no dia dele ---- */
   F("Peixe do Sol Nascente",2,.8,4.5,380,7,"#ffb03a","#ff5e4d","fish",.9,false,0),
@@ -727,8 +779,16 @@ var FISH=[
   F("Peixe-Dragão Negro",2,.5,2.8,390,7.8,"#14181f","#ff5e4d","dragon",.7,true),
   F("Lula-Vampira",2,.3,2.5,400,7.8,"#5e2a4a","#ff5e4d","squid",1.1,true),
   F("Tubarão-Duende",3,6,45,1100,9.4,"#d8a7a0","#f4e8e2","goblin",.5,true),
-  F("Peixe do Demônio",3,3,25,1400,9.6,"#1c2438","#7dfcff","demon",.5,true)
+  F("Peixe do Demônio",3,3,25,1400,9.6,"#1c2438","#7dfcff","demon",.5,true),
+  F("Peixe-Fantasma",2,.5,3,410,7.7,"#dfeef7","#7ab8c8","fish",.8,true),
+  F("Lula Colossal",3,30,250,2400,10.5,"#a81e4a","#5e0f2a","giantsquid",.45,true)
 ];
+/* especies novas da V20: ganham selinho NOVO no indice */
+["Piapara","Cascudo","Cavala","Peixe-Agulha","Baiacu","Acará-Bandeira","Peixe-Palhaço",
+ "Xaréu","Badejo","Piramutaba","Garoupa","Peixe-Leão","Agulhão","Piraíba",
+ "Tubarão-Martelo","Arraia-Manta","Peixe-Fantasma","Lula Colossal"].forEach(function(n){
+  for(var i=0;i<FISH.length;i++)if(FISH[i].name===n)FISH[i].isNew=true;
+});
 var ITEMS=[
   {name:"Bota Velha",icon:"🥾",val:2,rar:0,w:30},
   {name:"Moeda Antiga",icon:"🪙",val:60,rar:1,w:18},
@@ -4467,7 +4527,7 @@ function showCatchCard(){
   $("catchRarity").style.color=rar.color;
   $("catchRarity").className=(!p.isItem&&f.type==="rainbow")?"rainbowText":"";
   $("catchNew").textContent=p.trophyNew?"🏆 SELO DE MELHOR PESCADOR + TROFÉU!"
-    :p.isDayFish?"☀️ PEIXE DO DIA!":"✨ NOVO NA COLEÇÃO!";
+    :p.isDayFish?"☀️ PEIXE DO DIA!":"✨ NOVO NO ÍNDICE!";
   $("catchNew").className="newTag"+((p.isNew||p.trophyNew||p.isDayFish)?" show":"");
   if(p.isDayFish)
     $("catchInfo").innerHTML+="☀️ <b>Peixe do dia!</b> Ele só aparece hoje, "+DAY_NAMES[new Date().getDay()]+"!<br>";
@@ -4827,7 +4887,7 @@ function updateWaterFx(dt){
   });
 }
 
-/* ================= AQUÁRIO / LOJINHAS / COLEÇÃO ================= */
+/* ================= AQUÁRIO / LOJINHAS / ÍNDICE ================= */
 function openModal(id){
   resetControls();
   $(id).classList.add("show");
@@ -5237,31 +5297,148 @@ function renderBuy(){
     });
   });
 }
+/* ================= ÍNDICE DE PEIXES =================
+   Catalogo numerado de todas as especies (+ tesouros): filtro por
+   raridade / peixe do dia / da noite / faltam, barrinha de progresso
+   e detalhe do bicho ao tocar nele. Quem ainda nao pescou aparece
+   como silhueta com ??? pra dar vontade de completar. */
+var idxFilter="todos",idxSel=null;
+function idxNum(i){return "Nº "+("00"+(i+1)).slice(-3);}
+function idxWhen(f){
+  if(f.day>=0)return f.day===new Date().getDay()
+    ?"☀️ Peixe do dia: é HOJE, "+DAY_NAMES[f.day]+"!"
+    :"☀️ Peixe do dia: só aparece "+DAY_NAMES[f.day];
+  if(f.night)return "🌙 Só de noite, no fundão do oceano";
+  if(f.type==="kraken")return "🦑 Dizem que passa na Pedra do Tubarão…";
+  return "🏞️ Aparece pescando na lagoa";
+}
+function idxSilhouette(f,size){
+  var safe={shark:1,gator:1,squid:1,giantsquid:1,kraken:1,octopus:1,giantoctopus:1,
+            crab:1,lobster:1,ray:1,turtle:1,sword:1,eel:1,seahorse:1,whale:1};
+  return fishArtSVG({c:"#33505e",c2:"#1d333f",type:safe[f.type]?f.type:"fish",
+                     glow:false,night:false},size||76);
+}
+function idxStars(str){
+  var n=Math.max(1,Math.min(5,Math.round(str/11*5))),out="";
+  for(var i=0;i<5;i++)out+=i<n?"★":"☆";
+  return out;
+}
 function renderAlbum(){
-  var got=0,html="";
+  var got=0,gotItems=0,counts=[0,0,0,0],totals=[0,0,0,0];
+  var dayGot=0,dayTot=0,nightGot=0,nightTot=0;
   FISH.forEach(function(f){
+    totals[f.rar]++;if(f.day>=0)dayTot++;if(f.night)nightTot++;
+    if(S.collection[f.name]){got++;counts[f.rar]++;
+      if(f.day>=0)dayGot++;if(f.night)nightGot++;}
+  });
+  ITEMS.forEach(function(it){if(S.collection[it.name])gotItems++;});
+  var total=FISH.length+ITEMS.length,have=got+gotItems;
+  $("albumSub").innerHTML="Tu já pescou <b>"+got+" de "+FISH.length+" espécies</b> ("+
+    Math.round(got/FISH.length*100)+"%) • Tesouros: "+gotItems+"/"+ITEMS.length+
+    " • Total pescado: "+S.totalCaught+
+    "<br>Toca num bicho pra ver os detalhes dele 👇"+
+    (S.trophy?"<br>🏆 Selo de Melhor Pescador + troféu do Peixe Arco-Íris!"
+             :"<br>🌈 Pesca o Peixe Arco-Íris pra ganhar o selo e o troféu!")+
+    (S.collection["Kraken"]?"<br>🦑 TU JÁ PESCOU O KRAKEN!!! 👑"
+             :"<br>🦑 Dizem que o KRAKEN passa na Pedra do Tubarão…");
+  $("idxFill").style.width=Math.round(have/total*100)+"%";
+  var chips=[["todos","📖 Todos "+have+"/"+total],
+    ["0","Comum "+counts[0]+"/"+totals[0]],["1","Raro "+counts[1]+"/"+totals[1]],
+    ["2","Épico "+counts[2]+"/"+totals[2]],["3","Lendário "+counts[3]+"/"+totals[3]],
+    ["dia","☀️ Do dia "+dayGot+"/"+dayTot],["noite","🌙 Da noite "+nightGot+"/"+nightTot],
+    ["tesouros","🧰 Tesouros "+gotItems+"/"+ITEMS.length],["faltam","❓ Faltam "+(total-have)]];
+  $("idxChips").innerHTML=chips.map(function(c){
+    return '<button type="button" class="idxChip'+(idxFilter===c[0]?" on":"")+
+      '" data-idxf="'+c[0]+'">'+c[1]+'</button>';
+  }).join("");
+  document.querySelectorAll("[data-idxf]").forEach(function(el){
+    el.addEventListener("click",function(){
+      idxFilter=el.getAttribute("data-idxf");sfx("click");renderAlbum();
+    });
+  });
+  function showFish(f){
+    if(idxFilter==="todos")return true;
+    if(idxFilter==="faltam")return !S.collection[f.name];
+    if(idxFilter==="dia")return f.day>=0;
+    if(idxFilter==="noite")return f.night;
+    if(idxFilter==="tesouros")return false;
+    return f.rar===+idxFilter;
+  }
+  var html="";
+  FISH.forEach(function(f,i){
+    if(!showFish(f))return;
     var rec=S.collection[f.name];
-    if(rec)got++;
-    html+='<div class="cell'+(rec?"":" unknown")+'"><div class="art">'+
-      (rec?fishArtSVG(f,76):fishArtSVG({c:"#33505e",c2:"#1d333f"},76))+
-      '</div><div class="nm">'+(rec?f.name:"???")+'</div>'+
-      '<div class="dt">'+(rec?"x"+rec.count+" • maior "+fmtWeight(rec.biggest)+(f.type==="rainbow"?" • 🏆 troféu":"")+(f.night?" • 🌙 da noite":"")+(f.day>=0?" • ☀️ peixe de "+DAY_NAMES[f.day]:"")
-        :(f.day>=0?"☀️ peixe do dia: só "+DAY_NAMES[f.day]:f.night?"🌙 só de noite, do fundão":RARITY[f.rar].name+" do lagão"))+'</div></div>';
+    html+='<button type="button" class="cell'+(rec?"":" unknown")+(idxSel===f.name?" sel":"")+
+      '" data-idxfish="'+i+'" style="border-color:'+RARITY[f.rar].color+'55">'
+      +'<div class="num">'+idxNum(i)+(f.isNew?' <span class="newB">✨ NOVO</span>':"")+'</div>'
+      +'<div class="art">'+(rec?fishArtSVG(f,76):idxSilhouette(f))+'</div>'
+      +'<div class="nm">'+(rec?f.name:"???")+'</div>'
+      +'<div class="rar" style="color:'+RARITY[f.rar].color+'">'+RARITY[f.rar].name+
+        (f.night?" 🌙":f.day>=0?" ☀️":"")+'</div>'
+      +'<div class="dt">'+(rec?"x"+rec.count+" • maior "+fmtWeight(rec.biggest)
+        :(f.day>=0?"só "+DAY_NAMES[f.day]:f.night?"só de noite":"ainda não pescou"))+
+      '</div></button>';
   });
-  var gotItems=0;
-  ITEMS.forEach(function(it){
-    var rec=S.collection[it.name];
-    if(rec)gotItems++;
-    html+='<div class="cell'+(rec?"":" unknown")+'"><div class="art"><span style="font-size:36px;'+
-      (rec?"":"filter:grayscale(1) brightness(.45)")+'">'+it.icon+'</span></div>'+
-      '<div class="nm">'+(rec?it.name:"???")+'</div>'+
-      '<div class="dt">'+(rec?"x"+rec.count:"tesouro escondido")+'</div></div>';
+  if(idxFilter==="todos"||idxFilter==="tesouros"||idxFilter==="faltam"){
+    ITEMS.forEach(function(it,j){
+      var rec=S.collection[it.name];
+      if(idxFilter==="faltam"&&rec)return;
+      html+='<button type="button" class="cell'+(rec?"":" unknown")+(idxSel===it.name?" sel":"")+
+        '" data-idxitem="'+j+'" style="border-color:'+RARITY[it.rar].color+'55">'
+        +'<div class="num">🧰 Tesouro</div>'
+        +'<div class="art"><span style="font-size:36px;'+
+          (rec?"":"filter:grayscale(1) brightness(.45)")+'">'+it.icon+'</span></div>'
+        +'<div class="nm">'+(rec?it.name:"???")+'</div>'
+        +'<div class="rar" style="color:'+RARITY[it.rar].color+'">'+RARITY[it.rar].name+'</div>'
+        +'<div class="dt">'+(rec?"x"+rec.count:"tesouro escondido")+'</div></button>';
+    });
+  }
+  $("fishGrid").innerHTML=html||
+    '<div class="emptyBox" style="grid-column:1/-1">'+
+    (idxFilter==="faltam"?"🏆 <b>Índice completo!</b><br>Tu pescou todos os bichos e tesouros!"
+                         :"Nada aqui ainda 🎣")+'</div>';
+  document.querySelectorAll("[data-idxfish]").forEach(function(el){
+    el.addEventListener("click",function(){
+      idxSel=FISH[+el.getAttribute("data-idxfish")].name;sfx("click");renderAlbum();
+    });
   });
-  $("fishGrid").innerHTML=html;
-  $("albumSub").textContent="Bichos do lagão: "+got+"/"+FISH.length+" • Tesouros: "+gotItems+"/"+ITEMS.length+" • Total pescado: "+S.totalCaught+
-    (S.trophy?" • 🏆 Selo de Melhor Pescador + troféu do Peixe Arco-Íris!":" • 🌈 Pesca o Peixe Arco-Íris pra ganhar o selo e o troféu!")+
-    (S.collection["Peixe do Demônio"]?" • 👹 Tu já pescou o Peixe do Demônio!":" • 🌙 De noite vêm os peixes do fundão — até o Peixe do Demônio! 👹")+
-    (S.collection["Kraken"]?" • 🦑 TU JÁ PESCOU O KRAKEN!!! 👑":" • 🦑 Dizem que o KRAKEN passa na Pedra do Tubarão…");
+  document.querySelectorAll("[data-idxitem]").forEach(function(el){
+    el.addEventListener("click",function(){
+      idxSel=ITEMS[+el.getAttribute("data-idxitem")].name;sfx("click");renderAlbum();
+    });
+  });
+  renderIdxDetail();
+}
+function renderIdxDetail(){
+  var box=$("idxDetail"),f=null,it=null,i;
+  for(i=0;i<FISH.length;i++)if(FISH[i].name===idxSel)f=FISH[i];
+  if(!f)for(i=0;i<ITEMS.length;i++)if(ITEMS[i].name===idxSel)it=ITEMS[i];
+  if(!f&&!it){box.className="";box.innerHTML="";return;}
+  var rec=S.collection[idxSel];
+  if(it){
+    box.innerHTML='<div class="dArt"><span style="font-size:64px;line-height:1;'+
+      (rec?"":"filter:grayscale(1) brightness(.45)")+'">'+it.icon+'</span></div>'
+      +'<div class="dInfo"><div class="dName">'+(rec?it.name:"???")+'</div>'
+      +'<span style="color:'+RARITY[it.rar].color+';font-weight:900">★ '+
+        RARITY[it.rar].name+' ★</span> • 🧰 Tesouro<br>'
+      +(rec?"Já pescou <b>x"+rec.count+"</b> • vale uns <b>"+it.val+" 🪙</b>"
+           :"Um tesouro escondido na lagoa… pesca pra descobrir o que é! 🎣")
+      +'</div>';
+  }else{
+    box.innerHTML='<div class="dArt">'+(rec?fishArtSVG(f,128):idxSilhouette(f,128))+'</div>'
+      +'<div class="dInfo"><div class="dName">'+idxNum(FISH.indexOf(f))+" — "+
+        (rec?f.name:"???")+(f.isNew?' <span class="newB">✨ NOVO</span>':"")+'</div>'
+      +'<span style="color:'+RARITY[f.rar].color+';font-weight:900">★ '+
+        RARITY[f.rar].name+' ★</span><br>'
+      +idxWhen(f)+'<br>'
+      +'Peso: <b>'+fmtWeight(f.w0)+' a '+fmtWeight(f.w1)+'</b> • Vale uns <b>'+f.val+' 🪙</b><br>'
+      +'Força da briga: <b>'+idxStars(f.str)+'</b><br>'
+      +(rec?"Já pescou <b>x"+rec.count+"</b> • maior: <b>"+fmtWeight(rec.biggest)+"</b>"+
+             (f.type==="rainbow"?" • 🏆 troféu do Melhor Pescador":"")
+           :"Ainda não pescou esse bicho. Boa pescaria! 🎣")
+      +'</div>';
+  }
+  box.className="show";
 }
 
 /* ================= ENTRAR / SAIR DO MAPA ================= */
@@ -5580,7 +5757,7 @@ function handleNetMessage(msg,peer){
    Código curtinho da sala, canais de mensagem (MQTT + canal 443 ntfy)
    e plano B com código grandão pelo WhatsApp (WebRTC direto).
    Um cria a sala e manda o código, o amigo digita e entra — o jogo
-   começa sozinho. Até 4 no automático, 2 no plano B. Os dois na V19. */
+   começa sozinho. Até 4 no automático, 2 no plano B. Os dois na V20. */
 var NET_VER=2;
 var MQTT_BROKERS=[
   ['eclipse','wss://mqtt.eclipseprojects.io:443/mqtt'], /* porta 443: iPhone/operadora aceitam */
@@ -6137,7 +6314,7 @@ function createRoom(){
   },6000);
   netTimer(function(){
     if(NET.token!==token||G.mode==='playing'||connectedPeers().length)return;
-    setStatus('hostStatus','⏳ Ninguém entrou ainda. Confere se o amigo tá na V19, no mesmo link. Se não achar, usa o botão do WhatsApp aqui embaixo 👇');
+    setStatus('hostStatus','⏳ Ninguém entrou ainda. Confere se o amigo tá na V20, no mesmo link. Se não achar, usa o botão do WhatsApp aqui embaixo 👇');
   },25000);
   netEvery(function(){
     if(NET.token!==token)return;
@@ -6195,7 +6372,7 @@ function joinRoom(code){
   },8000);
   netTimer(function(){
     if(NET.token===token&&!guestPeer().connected)
-      setStatus('joinStatus','⏳ Ainda procurando a sala '+code+'. Se o código é esse mesmo, ele tá certo: confere se seu amigo tá com a sala aberta, na V19, mesmo link. Se não achar, usa o botão do WhatsApp aqui embaixo 👇');
+      setStatus('joinStatus','⏳ Ainda procurando a sala '+code+'. Se o código é esse mesmo, ele tá certo: confere se seu amigo tá com a sala aberta, na V20, mesmo link. Se não achar, usa o botão do WhatsApp aqui embaixo 👇');
   },20000);
 }
 
@@ -6453,6 +6630,7 @@ function setupUI(){
   $("aquaExit").addEventListener("click",function(){audio();closeAquarium();});
   $("aquaFeed").addEventListener("click",function(){feedAquarium();});
   $("btnAlbum").addEventListener("click",function(){audio();renderAlbum();openModal("albumModal");});
+  $("btnIndex").addEventListener("click",function(){audio();renderAlbum();openModal("albumModal");});
   $("btnMenuBack").addEventListener("click",function(){audio();backToMenu();});
   $("btnSellAll").addEventListener("click",function(){
     if(!S.bag.length)return;
